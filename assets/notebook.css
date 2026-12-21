@@ -1,7 +1,18 @@
 /* מחברת הקורס: מבחן התב"ע. נשענת על app.css, ומוסיפה רק את מה שמיוחד למחברת.
    מוקד אחד: השלב הנוכחי. טור ימני רחב לעשייה, טור שמאלי לראיה ולאישור (יחס זהוב). */
 
+/* בורדו: צבע הניווט. מסמן את הפעולה שמקדמת את המשתמש, ואת המקום שבו הוא נמצא. */
+body.nb { --bx: #7a1f2e; --bx2: #5f1522; }
 body.nb .top { gap: 14px; }
+.btn.bx { background: var(--bx); color: #fff; font-weight: 500; }
+.btn.bx:hover { background: var(--bx2); box-shadow: var(--sh); }
+.btn.bx:disabled { background: var(--g1); color: var(--g4); }
+/* כל משפט בשורה משלו. משפט קצר לא נשבר באמצע. */
+.sl { display: block; text-wrap: balance; }
+/* הערה: טקסט שוליים, לא כפתור */
+.note { margin: 10px 0 0; padding: 0 12px 0 0; border-inline-start: 2px solid var(--bx); padding-inline-start: 10px; background: none; font-size: 13.5px; line-height: 1.6; color: var(--g3); }
+.note::before { content: "הערה: "; font-weight: 700; color: var(--bx); }
+.note a { color: var(--bx); font-weight: 500; }
 #bar { position: absolute; inset-block-end: -1px; inset-inline-start: 0; block-size: 3px; inline-size: 0; background: var(--gr); transition: inline-size .4s; }
 #allBtn { width: 104px; min-height: 36px; }
 body.nb #where { width: 64px; }
@@ -17,7 +28,9 @@ body.nb .rail { padding: 12px 0 20px; }
 body.nb .rail-group { padding: 0 12px 2px; }
 body.nb .rail-group a { padding: 6px 8px; gap: 8px; font-size: 14px; border-inline-start: 0; }
 .rail .n { flex: none; inline-size: 22px; block-size: 22px; display: grid; place-items: center; background: var(--g1); font-size: 12px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
-.rail .tt { flex: 1; min-width: 0; }
+.rail .tt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail a.on .n { background: var(--bx); color: #fff; }
+.nb-open { white-space: nowrap; }
 .rail .st { flex: none; font-size: 11px; color: var(--g4); font-variant-numeric: tabular-nums; }
 .rail a.done .n { background: var(--gr); color: #fff; }
 .rail a.done .st { color: var(--gr); font-weight: 500; }
@@ -28,7 +41,8 @@ body.nb .pane { padding: 0 36px 28px; }
 .step { max-width: 1280px; margin: 0 auto; padding-top: 22px; }
 .s-head .kick { font-size: 13px; color: var(--g3); }
 .s-head h1 { font-size: 34px; font-weight: 300; line-height: 1.2; margin: 2px 0 6px; }
-.s-head .what { font-size: 17px; max-width: 70ch; }
+.s-head .what { font-size: 17px; }
+.s-head .go { margin-top: 16px; }
 .s-head .chain { margin: 14px 0 0; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: 0 40px; margin-top: 8px; align-items: start; }
 .blk { padding-top: 20px; }
@@ -37,18 +51,52 @@ body.nb .pane { padding: 0 36px 28px; }
 .para { font-size: 15px; line-height: 1.8; }
 
 ol.acts, ol.tips, ol.ritual, ol.route { margin: 0; padding: 0; list-style: none; counter-reset: k; }
-ol.acts li, ol.tips li { counter-increment: k; display: grid; grid-template-columns: 24px 1fr; padding: 7px 0; border-bottom: 1px solid var(--g1); font-size: 15px; }
-ol.acts li::before, ol.tips li::before { content: counter(k); color: var(--g4); font-size: 13px; padding-top: 1px; }
+/* שורה אחת לכל פריט: המספר בצד, והמשפט רץ ברצף ולא מתפזר לטורים */
+ol.acts li, ol.tips li { counter-increment: k; position: relative; padding: 7px 0; padding-inline-start: 24px; border-bottom: 1px solid var(--g1); font-size: 15px; }
+.prob { color: var(--rd); font-weight: 500; }
+ol.acts li::before, ol.tips li::before { content: counter(k); position: absolute; inset-inline-start: 0; color: var(--g4); font-size: 13px; padding-top: 1px; }
 ol.tips li { font-size: 14px; color: #2a2a2a; }
-ol.ritual { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-ol.ritual li { counter-increment: k; background: var(--g1); padding: 10px 12px 12px; font-size: 14px; line-height: 1.5; }
-ol.ritual li::before { content: counter(k); display: block; font-size: 12px; color: var(--g4); }
-ol.ritual b { display: block; font-size: 17px; }
 ol.route li { border-bottom: 1px solid var(--g1); }
 ol.route a { display: flex; align-items: center; gap: 10px; padding: 6px 0; text-decoration: none; font-size: 15px; }
 ol.route a:hover { background: var(--g1); }
 ol.route .n { flex: none; inline-size: 22px; block-size: 22px; display: grid; place-items: center; background: var(--g1); font-size: 12px; }
 ol.route li.done .n { background: var(--gr); color: #fff; }
+
+/* מה מעלים לקלט */
+ol.inlist { margin: 0; padding: 0; list-style: none; counter-reset: k; }
+ol.inlist li { counter-increment: k; position: relative; padding: 7px 24px 7px 0; padding-inline-start: 24px; padding-inline-end: 0; border-bottom: 1px solid var(--g1); font-size: 15px; }
+ol.inlist li::before { content: counter(k); position: absolute; inset-inline-start: 0; color: var(--g4); font-size: 13px; }
+ol.inlist li.none { color: var(--g3); }
+ol.inlist li.none b { font-weight: 400; }
+ol.inlist .to { display: inline-block; font-size: 11.5px; color: var(--g3); background: var(--g1); padding: 0 7px; margin-inline-end: 8px; vertical-align: 1px; white-space: nowrap; }
+ol.inlist li.chat .to { background: var(--ink); color: #fff; }
+ol.inlist li > span:not(.to) { color: #2a2a2a; }
+.exl { margin-top: 3px; font-size: 14px; }
+/* איך נראה הפלט */
+.out-img { display: block; box-shadow: var(--sh); background: var(--g1); }
+.out-img img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1240 / 760; object-fit: cover; }
+.out-text { margin: 0; padding: 12px 14px; background: var(--g1); border-inline-start: 3px solid var(--exink); white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 14px; line-height: 1.75; }
+.cap { margin-top: 8px; font-size: 13.5px; color: var(--g3); }
+.where-to { font-size: 14px; margin-bottom: 8px; }
+.where-to a { color: var(--bx); font-weight: 500; }
+/* מה רואים בסרטון */
+.vid-what { margin-top: 10px; }
+.vid-what h3, .conv h3 { font-size: 13px; font-weight: 700; margin: 0 0 4px; }
+.vid-what ol { margin: 0; padding: 0; list-style: none; counter-reset: v; }
+.vid-what li { counter-increment: v; position: relative; padding: 3px 0; padding-inline-start: 20px; font-size: 14px; }
+.vid-what li::before { content: counter(v); position: absolute; inset-inline-start: 0; color: var(--g4); font-size: 12.5px; }
+/* שתי שיחות */
+.cols.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.conv { padding-top: 20px; }
+.conv > h2 { font-size: 24px; font-weight: 300; display: flex; align-items: baseline; gap: 10px; }
+.conv > h2 small { font-size: 13px; font-weight: 500; color: #fff; background: var(--ink); padding: 0 8px; }
+.conv h3 { margin-top: 18px; margin-bottom: 8px; }
+ol.talk { list-style: none; margin: 0; padding: 12px; background: var(--g1); display: grid; gap: 8px; }
+ol.talk li { max-inline-size: 86%; padding: 8px 12px; background: #fff; font-size: 14px; line-height: 1.55; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+ol.talk li.me { justify-self: start; border-inline-start: 3px solid var(--bx); }
+ol.talk li.ai { justify-self: end; border-inline-start: 3px solid var(--g4); }
+ol.talk li span { display: block; font-size: 11.5px; font-weight: 700; color: var(--g3); }
+ol.talk li.me span { color: var(--bx); }
 
 /* פרומפט */
 body.nb .prompt { margin: 0; }
@@ -79,9 +127,8 @@ ul.checks input { appearance: none; -webkit-appearance: none; inline-size: 20px;
 ul.checks input:checked { background: var(--gr); }
 ul.checks input:checked::after { content: ""; inline-size: 10px; block-size: 5px; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg) translate(1px, -1px); }
 ul.checks input:checked + span { color: var(--g3); }
-.ck-state { margin-top: 10px; font-size: 13.5px; color: var(--g3); min-height: 22px; }
-.ck-state.ok { color: var(--gr); font-weight: 500; }
-.ck-state a { color: var(--ink); font-weight: 500; }
+.ck-ok { margin-top: 10px; font-size: 14px; font-weight: 500; color: var(--gr); }
+[data-state] .go { margin-top: 8px; }
 
 .blk textarea { display: block; inline-size: 100%; border: 0; background: var(--g1); padding: 10px 12px; resize: vertical; font-size: 14.5px; line-height: 1.6; }
 .me { display: grid; gap: 10px; }
@@ -95,8 +142,7 @@ ul.checks input:checked + span { color: var(--g3); }
 
 /* שלב נעול: רואים מה מחכה, לא את התוכן */
 .step.lock .s-head { opacity: .55; }
-.lockmsg { margin-top: 18px; padding: 12px 14px; background: var(--g1); font-size: 15px; }
-.lockmsg a { font-weight: 500; }
+.step.lock .note { margin-top: 18px; font-size: 15px; }
 
 /* כל השלבים ברצף */
 body.nb-all .step + .step { margin-top: 28px; border-top: 1px solid var(--g2); }
@@ -107,7 +153,6 @@ body.nb-all .step + .step { margin-top: 28px; border-top: 1px solid var(--g2); }
   /* טור אחד: הסעיפים חוזרים לסדר המספרים שלהם */
   .cols { display: flex; flex-direction: column; align-items: stretch; }
   .col-r, .col-l { display: contents; }
-  ol.ritual { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
   body.nb .tabs { flex: 1 1 100%; }
@@ -120,7 +165,8 @@ body.nb-all .step + .step { margin-top: 28px; border-top: 1px solid var(--g2); }
   body.nb .rail-group { padding: 0; }
   body.nb .rail-group a { flex: none; padding: 10px 8px; }
   .rail .tt, .rail .st { display: none; }
-  .rail a.on .n { box-shadow: 0 3px 0 var(--mark), 0 0 0 2px #fff, 0 0 0 3px var(--ink); }
+  .rail a.on .n { box-shadow: 0 3px 0 var(--mark); }
+  .cols.even { display: flex; }
   body.nb .pane { padding: 0 16px 24px; }
   .s-head h1 { font-size: 26px; }
   .s-head .what { font-size: 15.5px; }
@@ -134,6 +180,8 @@ body.nb-all .step + .step { margin-top: 28px; border-top: 1px solid var(--g2); }
   .step:first-child { break-before: auto; }
   .cols, .col-r, .col-l { display: block; }
   .btn, .toast, .vid-edit, .go, .vid-box.empty { display: none !important; }
+  .out-img { box-shadow: none; max-inline-size: 150mm; }
+  ol.talk { break-inside: avoid; }
   .blk { padding-top: 12px; }
   .blk > h2, .s-head { break-after: avoid; }
   ul.checks li, ol.acts li, ol.tips li { break-inside: avoid; }
