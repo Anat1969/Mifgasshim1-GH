@@ -757,3 +757,6 @@ body[data-mode="live"] .demo-tag.ex { display: none; }
 @media (max-width: 900px) { .wiki { grid-template-columns: repeat(2, 1fr); } }
 body[data-cmode="example"] .net { display: none; }
 body:not([data-cmode="example"]) .cex { display: none; }
+
+/* קישור למחברת הקורס */
+.nb-link { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
