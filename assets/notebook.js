@@ -351,10 +351,11 @@
   }
   function openHtml() {
     var d = count();
-    return '<p class="kick">' + BOOK.name + " · מחברת התרגיל</p><h1>" + esc(BOOK.title) + '</h1><p class="why"><mark>' + esc(BOOK.lead) + "</mark></p>" +
+    var ex = (window.EX || {})[BID];
+    return '<p class="kick">מחברת התרגיל</p><h1 class="ex-title"><small>' + BOOK.name + "</small>" + esc(BOOK.title) + "</h1>" + (ex ? window.EX_HTML(ex, esc) : '<p class="why"><mark>' + esc(BOOK.lead) + "</mark></p>") +
       '<ol class="chain"><li><span>קלט</span><b>' + esc(BOOK.cin) + '</b></li><li class="out"><span>פלט</span><b>' + esc(BOOK.cout) + "</b></li></ol>" +
       '<section><h2>איך עובדים עם המחברת</h2>' + ol(["כל התרגיל בדף אחד. גוללים למטה, שלב אחרי שלב. " + STEPS.length + " שלבים.", "בכל שלב חמישה סעיפים: מה צריך, מה פותחים, מה עושים, דוגמה, סיימתי.", "משווים את מה שיצא לדוגמה. אם זה דומה, מסמנים וי.", "הכול גלוי. שלב שסיימתם אפשר להסתיר, בכפתור שבראש השלב.", "כל השלבים מופיעים גם בסרגל שבצד, ושלב שסומן מקבל וי ירוק."]) + "</section>" +
-      "<section><h2>מה צריך לכל המחברת</h2>" + ol(BOOK.need) + '<p class="extra">' + esc(BOOK.path) + ' <a href="#kelim">מה ההבדל בין הכלים, ומתי צריך כל אחד</a></p></section>' +
+      "<section><h2>מה צריך כדי לעבוד</h2>" + ol(BOOK.need) + '<p class="extra">' + esc(BOOK.path) + ' <a href="#kelim">מה ההבדל בין הכלים, ומתי צריך כל אחד</a></p></section>' +
       '<section><h2>כל השלבים</h2><ol class="todo all">' + STEPS.map(function (st, i) { return '<li><a href="#shlav-' + (i + 1) + '">' + esc(st.t) + '</a> <em class="wtag">' + WHERE[st.w][0] + "</em>" + (S.done[i + 1] ? ' <em class="ok">בוצע</em>' : "") + "</li>"; }).join("") + "</ol></section>" +
       '<p class="r-dl2"><button class="btn" type="button" data-dl>הורדת המחברת כקובץ</button><span class="toast"></span></p>';
   }
@@ -441,7 +442,7 @@
     Promise.all(names.map(function (n) { return n ? dataUrl("assets/nb/" + n + ".jpg") : ""; })).then(function (imgs) {
       function li(list) { return "<ol>" + list.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"; }
       var body = "<h1>" + esc(BOOK.title) + "</h1><p class=k>" + BOOK.name + " · מחברת התרגיל</p><p><b>" + esc(BOOK.lead) + "</b></p>" +
-        "<p class=io>קלט: " + esc(BOOK.cin) + "<br>פלט: " + esc(BOOK.cout) + "</p><h3>מה צריך לכל המחברת</h3>" + li(BOOK.need) + "<p>" + esc(BOOK.path) + "</p>" +
+        "<p class=io>קלט: " + esc(BOOK.cin) + "<br>פלט: " + esc(BOOK.cout) + "</p>" + (function (e) { return e ? "<h3>מה מכינים מראש</h3>" + li(e.prep) + "<h3>מה מקבלים בסוף</h3><p>" + esc(e.out) + "</p><h3>מה הכלי יודע לעשות</h3>" + li(e.can) + "<h3>איך אפשר לשדרג אותו</h3>" + li(e.up) + "<h3>מה הוא לא עושה</h3>" + li(e.no) : ""; })((window.EX || {})[BID]) + "<h3>מה צריך כדי לעבוד</h3>" + li(BOOK.need) + "<p>" + esc(BOOK.path) + "</p>" +
         "<h2>כלי העבודה</h2>" + KELIM.map(function (k) { return "<p><b>" + k[0] + ".</b> " + k[1] + "<br>" + k[2] + "<br><b>מתי צריך:</b> " + k[3] + "</p>"; }).join("");
       STEPS.forEach(function (st, i) {
         var pr = promptOf(st), opens = (st.open || [["האפליקציה של הקורס", location.href.replace(/notebook\.html.*$/, "index.html#" + st.go)]]).map(function (o) {
