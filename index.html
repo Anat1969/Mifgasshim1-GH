@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בינה מלאכותית לאדריכלים</title>
-<meta name="description" content="קורס בשני מפגשים לאדריכלים: מזכויות בנייה למודל תלת-ממדי, ומהמשרד לכלי ניהול. נלמד, נבין, נעשה.">
+<meta name="description" content="קורס בשני מפגשים לאדריכלים: מזכויות בנייה למודל תלת-ממדי, ומהמשרד לכלי ניהול.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -17,16 +17,11 @@
 
 <header class="top" dir="rtl">
   <a class="brand" href="#home" aria-label="בינה מלאכותית לאדריכלים, לדף הבית"><svg class="mark" viewBox="-1 -1 57 36" aria-hidden="true"><g fill="none" stroke="#151515" stroke-width=".9"><rect x="0" y="0" width="55" height="34"/><path d="M34 0V34M34 21H55M42 21V34M34 26H42M39 21V26M39 24H42" stroke="#8a8a8a" stroke-width=".7"/><path d="M0 34A34 34 0 0 1 34 0A21 21 0 0 1 55 21A13 13 0 0 1 42 34A8 8 0 0 1 34 26A5 5 0 0 1 39 21A3 3 0 0 1 42 24" stroke-width="1.6" stroke-linecap="round"/></g><rect x="39" y="24" width="3" height="2" fill="#151515"/></svg><span>בינה מלאכותית לאדריכלים</span></a>
-  <nav class="tabs" aria-label="הדפים">
-    <a class="btn" href="#guide" data-tab="guide">כללי</a>
-    <a class="btn" href="#b" data-tab="b"><b>מפגש א</b><small>ניהול הסטודיו</small></a>
-    <a class="btn" href="#a" data-tab="a"><b>מפגש ב</b><small>מבחן התב"ע</small></a>
-    <a class="btn" href="#c" data-tab="c"><b>מפגש ג</b><small>מהחלופה למודל עבודה</small></a>
-  </nav>
+  <span id="where" aria-live="polite"></span>
   <span class="grow"></span>
+  <button class="btn" id="railBtn" type="button" aria-controls="rail" aria-expanded="false">כל השלבים</button>
   <div class="walk" aria-label="מעבר בין תחנות">
     <button class="btn" id="prev" type="button">הקודם</button>
-    <span id="where"></span>
     <button class="btn" id="next" type="button">הבא</button>
   </div>
   <span id="progress"></span>
@@ -34,7 +29,7 @@
 </header>
 
 <div class="shell" dir="rtl">
-  <aside class="rail" id="rail" aria-label="נלמד, נבין, נעשה"></aside>
+  <nav class="rail" id="rail" aria-label="כל השלבים: דף, תחנה, צעד"></nav>
 
   <main class="stage">
     <div class="pane" id="pane">
@@ -42,7 +37,7 @@
         <span id="kicker"></span>
         <span class="modebar" id="cModeBar" role="group" aria-label="מצב מפגש ג"><button class="btn" type="button" data-cmode="example">דוגמה</button><button class="btn" type="button" data-cmode="live">הדגמה חיה</button></span>
         <span class="modebar" id="modeBar" role="group" aria-label="מצב המפגש"><button class="btn" type="button" data-mode="example">דוגמה</button><button class="btn" type="button" data-mode="live">הדגמה חיה</button></span>
-        <span class="pane-tools"><span id="editNote" hidden>מצב עריכה · נשמר אוטומטית</span><button class="btn" id="editDone" type="button" hidden>סיום עריכה</button><button class="btn" id="allBtn" type="button" aria-pressed="false">הצג הכול</button><button class="btn" id="mark" type="button">סמן כנלמד</button></span>
+        <span class="pane-tools"><span id="editNote" hidden>מצב עריכה · נשמר אוטומטית</span><button class="btn" id="editDone" type="button" hidden>סיום עריכה</button><button class="btn" id="allBtn" type="button" aria-pressed="false">הצג הכול</button><button class="btn" id="mark" type="button">סמן כבוצע</button></span>
       </div>
 
       <!-- ===================== בית ===================== -->
@@ -74,7 +69,7 @@
 
       <section class="view cover" data-page="guide" data-group="open" data-id="start" data-title="פתיחה">
         <h1>כל מה שצריך כדי לבנות אפליקציה מקצה לקצה.</h1>
-        <div class="stages3" data-stages="guide"></div>
+        <div class="st-box" data-stations="guide"></div>
       </section>
 
       <section class="view" data-page="guide" data-group="learn" data-id="principles" data-title="תובנות">
@@ -188,7 +183,7 @@
       <section class="view" data-page="guide" data-group="do" data-id="claudemd" data-title="קובץ הכללים">
         <h1>קובץ אחד מחליף הסברים חוזרים בכל שיחה.</h1>
         <p class="lead">תבנית CLAUDE.md להעתקה. ממלאים אותה לפי הפרויקט, ושמים בשורש המאגר.</p>
-        <div class="prompt" data-label="תבנית CLAUDE.md">
+        <div class="prompt" data-where="file" data-label="תבנית CLAUDE.md">
 <pre># שם הפרויקט
 
 ## מטרה
@@ -218,7 +213,7 @@
 
       <section class="view" data-page="guide" data-group="do" data-id="templates" data-title="תבניות להעתקה">
         <h1>שתי תבניות: אפיון לפני קוד, ומשימה אחת בכל פעם.</h1>
-        <div class="prompt" data-label="תבנית אפיון (SPEC.md)">
+        <div class="prompt" data-where="file" data-label="תבנית אפיון (SPEC.md)">
 <pre># אפיון: [שם האפליקציה]
 
 ## הבעיה
@@ -246,7 +241,7 @@
 ## קריטריוני קבלה
 - [תוצאה צפויה לקלט ידוע]</pre>
         </div>
-        <div class="prompt" data-label="תבנית פרומפט למשימה ב-Claude Code">
+        <div class="prompt" data-where="code" data-label="תבנית פרומפט למשימה ב-Claude Code">
 <pre>קרא את CLAUDE.md ואת docs/SPEC.md. המשימה: [תיאור של משימה אחת].
 
 לפני קוד:
@@ -286,6 +281,7 @@
           <div><button class="btn" type="button" data-mode="example">דוגמה</button><p>נתוני דמו מוכנים של תכנית עם חמישה מגרשים. רק לוחצים ועוברים את השרשרת.</p></div>
           <div><button class="btn" type="button" data-mode="live">הדגמה חיה</button><p>הנתונים שלך. מעלים או מדביקים טבלה, מגדירים מגרשים, מזינים דרישות, ומקבלים חלופות והכרעה על הנתונים האלה.</p></div>
         </div>
+        <div class="st-box" data-stations="a"></div>
         <p class="nb-link"><a class="btn dark" href="notebook.html">מחברת התרגיל: מבחן התב"ע</a> <span class="small muted">בונים את האפליקציה בעצמכם, שלב אחרי שלב: פרומפט, סרטון ובדיקת קבלה לכל שלב.</span></p>
       </section>
 
@@ -300,7 +296,7 @@
             <li class="out"><span>פלט</span>הבניין לפי טבלה 5</li>
           </ol>
           <ol class="explain">
-            <li><div><b>מה משנה במספר אחוזי הבנייה</b><p>מאז תיקון דצמבר 2023 לתקנות חישוב השטחים (התשנ"ב-1992), אין חובה לפצל בתכנית בין שטחים עיקריים לשטחי שירות. לכן הקלט חייב לזהות איזה נוסח חל על התכנית לפני שמחשבים אחוזים. <span class="flag">טעון בדיקה משפטית לפני פרסום</span></p><p><b>נבין:</b> האם הטבלה מציגה שטח כולל או פיצול? מה קורה כשהתכנית ישנה יותר מ-1992?</p></div></li>
+            <li><div><b>מה משנה במספר אחוזי הבנייה</b><p>מאז תיקון דצמבר 2023 לתקנות חישוב השטחים (התשנ"ב-1992), אין חובה לפצל בתכנית בין שטחים עיקריים לשטחי שירות. לכן הקלט חייב לזהות איזה נוסח חל על התכנית לפני שמחשבים אחוזים. <span class="flag">טעון בדיקה משפטית לפני פרסום</span></p><p><b>שאלות לבדיקה:</b> האם הטבלה מציגה שטח כולל או פיצול? מה קורה כשהתכנית ישנה יותר מ-1992?</p></div></li>
             <li><div><b>שטח מגרש, תכסית וקווי בניין</b><p>שטח המגרש נלקח מטבלת הזכויות ומתואם לשכבת המגרש. סטייה של עד <b>0.5%</b> בין השכבה לטבלה נחשבת תקינה. תכסית וקווי בניין מגיעים מההוראות, לא מהתשריט בלבד.</p></div></li>
             <li><div><b>קומות, גובה וזכויות מתחת לקרקע</b><p>מספר הקומות מעל ומתחת לקרקע מופיע בהוראות. גובה מרבי נמדד לפי ההגדרה שבתכנית, לא לפי הנחה כללית.</p></div></li>
             <li><div><b>יחידות דיור ושימושים</b><p>מספר יח"ד מרבי וצפיפות מופיעים בהוראות או בטבלה. כל שימוש שאינו מוגדר במפורש נשאר "לא נמצא" ולא מוסק.</p></div></li>
@@ -491,6 +487,7 @@
           <li><span>קלט</span>פרויקט אחד</li>
           <li class="out"><span>פלט</span>כלי וסקירה שבועית</li>
         </ol>
+        <div class="st-box" data-stations="b"></div>
         <div class="bproj" id="bProj" hidden></div>
         <p class="nb-link"><a class="btn dark" href="notebook.html?m=a">מחברת התרגיל: ניהול הסטודיו</a> <span class="small muted">שלב אחרי שלב: מה צריך, מה פותחים, מה עושים, דוגמה ווי.</span></p>
       </section>
@@ -505,6 +502,7 @@
           <div><button class="btn" type="button" data-cmode="example">דוגמה</button><p>חלופה קבועה של מגרש 633 מהדוגמה של מבחן התב"ע, עם כתובת, שכנים, אקלים וכוונה ממולאים מראש. עוברים את כל הצמתים במהירות ורואים איך הכול נראה.</p></div>
           <div><button class="btn" type="button" data-cmode="live">הדגמה חיה</button><p>הנתונים שלך: החלופה שהכרעת בהדגמה החיה של מפגש ב, כתובת, שכנים, קבצים ובחירות. הכול מתחיל ריק.</p></div>
         </div>
+        <div class="st-box" data-stations="c"></div>
         <div class="io-act cex"><button class="btn dark" type="button" id="cRunAll">הרצת כל הדוגמה</button><span class="tiny">ממלא את כל הצמתים, ואפשר לעבור ביניהם ולראות את התוצאות.</span></div>
         <p class="nb-link"><a class="btn dark" href="notebook.html?m=c">מחברת התרגיל: מהחלופה למודל עבודה</a> <span class="small muted">שלב אחרי שלב: מה צריך, מה פותחים, מה עושים, דוגמה ווי.</span></p>
         <ol class="week" id="cWeek" aria-label="שבוע של איסוף מידע ידני, מול 90 שניות באפליקציה">
