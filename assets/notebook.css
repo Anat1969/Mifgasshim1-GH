@@ -105,3 +105,24 @@ pre.ex { margin: 0; border-inline-start-color: var(--exink); font-size: 16px; }
   .prm[hidden] { display: block !important; font-size: 12px; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* איפה עובדים: Claude, Claude Code, האפליקציה, הדפדפן, המחשב */
+.wh { margin-top: 10px; font-size: 15px; color: #333; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wh span { font-size: 13px; color: var(--g3); }
+.wh b { background: var(--ink); color: #fff; padding: 3px 10px; font-weight: 500; font-size: 14px; }
+.wh b.w-code { background: var(--bx); }
+.wh b.w-app, .wh b.w-web, .wh b.w-file { background: var(--g1); color: var(--ink); }
+.r-step small { display: block; font-size: 12px; font-weight: 400; color: var(--g3); }
+ol.todo em.wtag { font-style: normal; font-size: 13px; color: var(--g3); margin-inline-start: 6px; }
+.r-dl { margin-top: 8px; }
+.r-dl .btn { inline-size: 100%; background: #fff; min-height: 40px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.two > div { background: var(--g1); padding: 16px 18px; }
+.two h3, ol.kelim h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.two p { margin-top: 10px; font-size: 15px; font-weight: 500; }
+ol.kelim { list-style: none; margin: 0; padding: 0; }
+ol.kelim li { padding: 14px 0; border-top: 1px solid var(--g2); }
+ol.kelim li:first-child { border-top: 0; padding-top: 0; }
+.anec { color: #333; padding-inline-start: 12px; border-inline-start: 3px solid var(--mark); margin: 6px 0; }
+.when { font-size: 15px; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
