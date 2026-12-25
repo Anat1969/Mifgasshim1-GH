@@ -15,7 +15,7 @@
       date: "2026-12-21", hour: 9, wx: null, aerial: true, wiki: null, climDone: false, feasDone: false,
       intentText: "", keys: { style: [], mat: [], tone: "" }, intent: null, palette: [], expDone: false };
   }
-  /* שני מצבים: דוגמה (ממולאת מראש, על מגרש 633 מהדוגמה של תרגיל ב) והדגמה חיה (הנתונים של המשתמש) */
+  /* שני מצבים: דוגמה (ממולאת מראש, על מגרש 633 מהדוגמה של תרגיל ב) והנתונים שלי (הנתונים של המשתמש) */
   var CMODE = APP.load("cmode", "example") === "live" ? "live" : "example";
   function ckey(m) { return (m || CMODE) === "live" ? "c1" : "c1ex"; }
   function DK(x) { return (CMODE === "live" ? "c:" : "ce:") + x; }
@@ -175,7 +175,7 @@
   function placedOk() { return !!(C.placed && has(C.lat) && has(C.lon) && getVol()); }
   function bar() {
     var v = getVol(), t;
-    if (!v) t = "עוד אין וולום. מכריעים חלופה בהדגמה החיה של תרגיל ב, או מזינים וולום ידנית בתחנה \"הוולום במרחב\".";
+    if (!v) t = "עוד אין וולום. מכריעים חלופה במצב הנתונים שלי של תרגיל ב, או מזינים וולום ידנית בתחנה \"הוולום במרחב\".";
     else {
       var f = C.feasDone ? feasCounts() : null;
       t = "<b>פרויקט:</b> " + (CMODE === "example" ? '<span class="demo-tag">דוגמה</span> ' : "") + (v.src !== "man" ? "מגרש " + esc(v.plotId) + ", חלופה " + esc(v.key) + " (" + esc(v.name) + ")" : "וולום ידני") + " · " + v.c.floors + " קומות · " + fmt(v.c.h) + " מ' · " + fmt(v.c.gross, 0) + ' מ"ר · ' + (C.addr ? esc(C.addr) : "בלי כתובת") +
@@ -206,7 +206,7 @@
   function renderVol() {
     var st = aVolState(), v = C.useMan ? null : APP.volume(CMODE), box = $("#cVol"), html = "";
     if (v && !v.none && !C.useMan) {
-      html = '<dl class="kv">' + [["מקור", "תרגיל ב, " + (v.mode === "live" ? "הדגמה חיה" : "דוגמה, מגרש 633")], ["מגרש", v.plotId], ["חלופה", v.key + " · " + v.name], ["קומות", v.c.floors], ["גובה", fmt(v.c.h) + " מ'"], ['שטח כולל', fmt(v.c.gross, 0) + ' מ"ר'], ['יח"ד', v.c.units]]
+      html = '<dl class="kv">' + [["מקור", "תרגיל ב, " + (v.mode === "live" ? "הנתונים שלי" : "דוגמה, מגרש 633")], ["מגרש", v.plotId], ["חלופה", v.key + " · " + v.name], ["קומות", v.c.floors], ["גובה", fmt(v.c.h) + " מ'"], ['שטח כולל', fmt(v.c.gross, 0) + ' מ"ר'], ['יח"ד', v.c.units]]
         .map(function (r) { return "<div><dt>" + r[0] + "</dt><dd class=\"num\">" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>" +
         '<div class="io-act"><button class="btn small" type="button" id="cUseMan">הזנה ידנית במקום</button></div>';
     } else {

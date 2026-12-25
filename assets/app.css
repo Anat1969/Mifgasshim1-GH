@@ -1,4 +1,4 @@
-/* בינה מלאכותית לאדריכלים. לבן, אפור ושחור. צבע רק עם תפקיד: רמזור לסטטוס, מרקר צהוב לתובנה, וורוד לניווט. */
+/* בינה מלאכותית לאדריכלים. לבן, אפור ושחור. צבע רק עם תפקיד: רמזור לסטטוס, מרקר צהוב לתובנה, ובורדו לניווט. */
 :root {
   --ink: #151515;
   --g4: #8a8a8a;
@@ -13,9 +13,9 @@
   --rail: 264px;
   --sh: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .05);
   /* ניווט: איפה אני, ומה הכפתור שמקדם. אותם שמות גם במחברות. */
-  --nav: #c2185b;
-  --nav-soft: #fde7ef;
-  --nav-ink: #9c1349;
+  --nav: #7a1f2e;
+  --nav-soft: #f3e3e6;
+  --nav-ink: #5f1522;
   /* כפתור: צל רך במנוחה, הרמה במעבר עכבר, שקיעה בלחיצה */
   --b0: 0 1px 2px rgba(0, 0, 0, .2), 0 1px 1px rgba(0, 0, 0, .08);
   --b1: 0 5px 12px rgba(0, 0, 0, .16), 0 2px 4px rgba(0, 0, 0, .1);
@@ -56,7 +56,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* כפתור דלוק (מצב, מתג): לבן, קו תחתון שחור ומשקל. המרקר הצהוב שמור לתובנה שבתוכן. */
 .btn.on { background: #fff; font-weight: 700; box-shadow: inset 0 -3px 0 var(--ink), var(--b0); }
 .btn.on:hover { background: #fff; box-shadow: inset 0 -3px 0 var(--ink), var(--b1); }
-/* הכפתור שמקדם: ורוד, טקסט לבן */
+/* הכפתור שמקדם: בורדו, טקסט לבן */
 .btn.go { background: var(--nav); color: #fff; font-weight: 500; }
 .btn.go:hover { background: var(--nav-ink); }
 .btn:disabled, .btn.off, .btn.go:disabled, .btn.go.off { color: var(--g4); cursor: default; box-shadow: none; background: var(--g1); transform: none; pointer-events: none; font-weight: 400; }
@@ -116,7 +116,7 @@ ai-menu { flex: none; }
 /* רמה 2: התחנה */
 .rail-st { padding: 0 0 8px; }
 .rail-st > li > a { padding: 6px 10px; margin-inline-start: 22px; width: calc(100% - 32px); font-size: 14.5px; line-height: 1.35; align-items: center; }
-/* מספר התחנה: ריבוע ורוד עם ספרה לבנה */
+/* מספר התחנה: ריבוע בורדו עם ספרה לבנה */
 .rail-st > li > a .n { width: 20px; height: 20px; display: inline-grid; place-items: center; background: var(--nav); color: #fff; font-weight: 700; line-height: 1; }
 .rail-st > li > a .n:empty { background: none; }
 /* רמה 3: הצעד */
@@ -125,7 +125,7 @@ ai-menu { flex: none; }
 .rail-steps .n { width: 22px; }
 /* צעד נעול: לא נראה כמו כפתור */
 .rail-steps button.locked { color: var(--g3); font-weight: 400; }
-/* אותו סימן בכל רמה: פס ורוד ורקע ורוד בהיר על הפריט הפתוח, וי ירוק על מה שבוצע */
+/* אותו סימן בכל רמה: פס בורדו ורקע בורדו בהיר על הפריט הפתוח, וי ירוק על מה שבוצע */
 .rail a.on, .rail button.on, .rail a.rail-page.on { color: var(--ink); font-weight: 700; background: var(--nav-soft); border-inline-start-color: var(--nav); }
 .rail a.on:hover, .rail button.on:hover { background: var(--nav-soft); }
 .rail a.done::after, .rail button.done::after { content: "✓"; color: var(--gr); font-weight: 700; margin-inline-start: auto; }
@@ -698,7 +698,7 @@ dl.kv.tight dd { font-size: 14px; }
   .outlist.req li span { grid-column: 2; white-space: normal; }
 }
 
-/* מצב: דוגמה או הדגמה חיה */
+/* מצב: דוגמה או הנתונים שלי */
 .modebar { display: inline-flex; gap: 4px; margin-inline-start: 14px; }
 .modebar .btn { min-height: 32px; }
 body:not([data-page="a"]) #modeBar { display: none; }

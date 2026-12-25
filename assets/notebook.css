@@ -1,7 +1,7 @@
 /* מחברות התרגיל. כל הניווט בסרגל הצד (מחברת, שלב, סעיף), והתוכן בדף הראשי, שלב אחד בכל פעם.
    נשען על app.css לסרגל העליון, לכפתורים ולצבעים. שם מחלקה חדש נבדק מולו לפני שימוש. */
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-body.nb { --bx: #c2185b; --bx2: #a0134a; --bxs: #fde7ef; --rw: 320px; overflow: auto; height: auto; font-size: 17px; }
+body.nb { --bx: #7a1f2e; --bx2: #5f1522; --bxs: #f3e3e6; --rw: 320px; overflow: auto; height: auto; font-size: 17px; }
 #bar { position: absolute; inset-block-end: -1px; inset-inline-start: 0; block-size: 3px; inline-size: 0; background: var(--gr); transition: inline-size .4s; }
 body.nb #progress, body.nb #nbWhere { display: inline; font-size: 14px; color: var(--ink); white-space: nowrap; }
 body.nb #nbWhere { color: var(--g3); }
@@ -127,7 +127,7 @@ ol.kelim li:first-child { border-top: 0; padding-top: 0; }
 .when { font-size: 15px; }
 @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
 
-/* ורוד הוא צבע הניווט בין השלבים. כל מה שנלחץ נראה כפתור: צל, הרמה במעבר עכבר, ולחיצה */
+/* בורדו הוא צבע הניווט בין השלבים. כל מה שנלחץ נראה כפתור: צל, הרמה במעבר עכבר, ולחיצה */
 .nb .btn, .r-step, .r-book, .r-secs button, .qa-q { box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.07); transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
 .nb .btn:hover, .r-step:hover, .r-book:hover, .r-secs button:hover, .qa-q:hover { transform: translateY(-2px); box-shadow: 0 3px 6px rgba(0,0,0,.16), 0 8px 18px rgba(0,0,0,.10); }
 .nb .btn:active, .r-step:active, .r-book:active, .r-secs button:active, .qa-q:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,.2) inset; }
