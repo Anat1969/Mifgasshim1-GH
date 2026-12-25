@@ -1,7 +1,7 @@
 /* מחברות התרגיל. כל הניווט בסרגל הצד (מחברת, שלב, סעיף), והתוכן בדף הראשי, שלב אחד בכל פעם.
    נשען על app.css לסרגל העליון, לכפתורים ולצבעים. שם מחלקה חדש נבדק מולו לפני שימוש. */
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-body.nb { --bx: #7a1f2e; --bx2: #5f1522; --rw: 320px; overflow: auto; height: auto; font-size: 17px; }
+body.nb { --bx: #c2185b; --bx2: #a0134a; --bxs: #fde7ef; --rw: 320px; overflow: auto; height: auto; font-size: 17px; }
 #bar { position: absolute; inset-block-end: -1px; inset-inline-start: 0; block-size: 3px; inline-size: 0; background: var(--gr); transition: inline-size .4s; }
 body.nb #progress, body.nb #nbWhere { display: inline; font-size: 14px; color: var(--ink); white-space: nowrap; }
 body.nb #nbWhere { color: var(--g3); }
@@ -126,3 +126,34 @@ ol.kelim li:first-child { border-top: 0; padding-top: 0; }
 .anec { color: #333; padding-inline-start: 12px; border-inline-start: 3px solid var(--mark); margin: 6px 0; }
 .when { font-size: 15px; }
 @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+
+/* ורוד הוא צבע הניווט בין השלבים. כל מה שנלחץ נראה כפתור: צל, הרמה במעבר עכבר, ולחיצה */
+.nb .btn, .r-step, .r-book, .r-secs button, .qa-q { box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.07); transition: transform .14s ease, box-shadow .14s ease, background .14s ease; }
+.nb .btn:hover, .r-step:hover, .r-book:hover, .r-secs button:hover, .qa-q:hover { transform: translateY(-2px); box-shadow: 0 3px 6px rgba(0,0,0,.16), 0 8px 18px rgba(0,0,0,.10); }
+.nb .btn:active, .r-step:active, .r-book:active, .r-secs button:active, .qa-q:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(0,0,0,.2) inset; }
+.nb .btn.link { box-shadow: 0 1px 2px rgba(0,0,0,.14); background: #fff; text-decoration: none; padding-inline: 10px; }
+.r-step { background: #fff; margin-block: 4px; }
+.r-step.on { background: var(--bxs); box-shadow: inset -4px 0 0 var(--bx), 0 2px 6px rgba(0,0,0,.10); }
+.r-secs button { background: #fff; margin-block: 3px; }
+.qa-btn { background: var(--bxs); color: var(--bx); font-weight: 700; }
+.qa { padding-block: 10px; border: 0; }
+.qa-q { display: flex; gap: 12px; align-items: center; inline-size: 100%; text-align: start; background: #fff; border: 0; padding: 14px 16px; font: inherit; font-size: 19px; font-weight: 500; cursor: pointer; }
+.qa-q i { font-style: normal; background: var(--bx); color: #fff; min-inline-size: 32px; block-size: 32px; display: grid; place-items: center; font-size: 15px; }
+.qa-q.on { background: var(--bxs); box-shadow: inset -4px 0 0 var(--bx), 0 2px 6px rgba(0,0,0,.10); }
+.qa-a { padding: 14px 16px 6px; }
+.qa-a h3 { font-size: 16px; font-weight: 700; margin: 18px 0 6px; }
+ol.bad { list-style: none; margin: 0; padding: 0; }
+ol.bad li { padding: 10px 0; border-top: 1px solid var(--g2); }
+ol.bad li:first-child { border-top: 0; }
+.prob { color: #a32020; font-weight: 500; }
+.prob::before { content: "הבעיה: "; font-weight: 700; }
+.fix { color: #1c6b3a; }
+.fix::before { content: "מה עושים: "; font-weight: 700; }
+.qhere { margin-top: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+.qhere span { color: var(--g3); font-size: 13px; }
+.qhere .btn { background: var(--bxs); color: var(--bx); font-weight: 700; text-align: start; }
+@media (prefers-reduced-motion: reduce) { .nb .btn, .r-step, .r-book, .r-secs button, .qa-q { transition: none; } .nb .btn:hover, .r-step:hover, .r-book:hover, .r-secs button:hover, .qa-q:hover { transform: none; } }
+@media (max-width: 900px) { .qa-btn { padding-inline: 8px; font-size: 13px; } }
+.qhere .btn, .qa-a ul.opens .btn { white-space: normal; block-size: auto; min-block-size: 42px; max-inline-size: 100%; }
+.btn.bx.wait { background: var(--bxs); color: var(--bx); font-weight: 700; }
+.r-book.on { background: #fff linear-gradient(transparent 82%, var(--bx) 82%); }

@@ -1,6 +1,6 @@
-/* מחברות התרגיל: מחברת לכל מפגש (notebook.html?m=a, בלי פרמטר למפגש ב, ?m=c), באותה תבנית.
+/* מחברות התרגיל: מחברת לכל תרגיל (notebook.html?m=a, בלי פרמטר לתרגיל ב, ?m=c), באותה תבנית.
    כל הניווט בסרגל הצד, בהיררכיה אחת: מחברת, שלב, סעיף. בדף הראשי שלב אחד בכל פעם.
-   בכל שלב חמישה סעיפים קבועים: מה צריך, מה פותחים, מה עושים, דוגמה, סיימתי. הפרומפט גלוי, וכתוב איפה עובדים.
+   בכל שלב שישה סעיפים קבועים: מה צריך, מה פותחים, מה עושים, דוגמה, אם זה לא עובד, סיימתי. הפרומפט גלוי, וכתוב איפה עובדים.
    פרומפטי הבנייה נקראים מ-assets/prompts-a.js ומ-assets/prompts-b.js. הסימונים נשמרים בדפדפן בלבד. */
 (function () {
   "use strict";
@@ -21,50 +21,66 @@
     web: ["הדפדפן", "פותחים חשבון, או מחברים שירות."],
     file: ["המחשב שלך", "פותחים את הקובץ שבניתם, ובודקים אותו."]
   };
+  /* איפה זה לא עובד, ומה עושים. זוגות של בעיה ופתרון, לכל סוג של שלב */
+  var BAD = {
+    claude: [["המייל לאישור לא הגיע.", "בודקים בתיקיית הספאם. אם עברו כמה דקות, מבקשים לשלוח שוב."], ["Claude Code לא מופיע בתפריט.", "זה תלוי בסוג החשבון. שואלים את המרצה. לתרגיל א לא צריך אותו."]],
+    git: [["לא מוצאים איפה יוצרים תיקייה חדשה.", "מחפשים סימן פלוס למעלה, או את המילה New. אם לא מוצאים, מעתיקים את פרומפט העזרה שבסעיף 3."], ["התיקייה נוצרה ריקה, בלי README.", "פותחים אותה, ולוחצים על ההצעה להוסיף קובץ README."]],
+    vercel: [["Vercel לא מראה את התיקייה שלך.", "בזמן החיבור ל-GitHub נותנים ל-Vercel גישה לתיקייה הזו."], ["הפריסה נכשלה.", "מעתיקים את הודעת השגיאה, מדביקים אותה ב-Claude, ושואלים: מה לתקן."], ["הכתובת לא נשמרת במחברת.", "הכתובת צריכה להתחיל ב-https."]],
+    code: [["התיקייה לא מופיעה ברשימה.", "מאשרים שוב את החיבור ל-GitHub, ונותנים גישה לתיקייה."], ["סגרתם את הלשונית.", "נכנסים שוב ל-Claude Code. השיחה שמורה ברשימת השיחות."]],
+    build: [["הבינה שואלת שאלה, ולא ממשיכה.", "עונים לה בקצרה. אם לא בטוחים, כותבים: בחרי את האפשרות הפשוטה."], ["האפליקציה ברשת לא השתנתה.", "מחכים דקה, ומרעננים. אם עדיין לא, כותבים לה: השינוי לא מופיע בכתובת, בדקי למה."], ["מה שרואים שונה מהדוגמה.", "עיצוב שונה זה בסדר. אם חסר משהו שכתוב בסעיף \"סיימתי\", כותבים לה מה חסר."], ["משהו שעבד קודם נשבר.", "כותבים לה: השלב הקודם הפסיק לעבוד. תקני, בלי לשנות דברים אחרים."]],
+    chat: [["התשובה ארוכה מדי.", "כותבים: קצרי לטבלה אחת."], ["התשובה לא מתאימה למשרד שלך.", "כותבים מה שונה אצלכם, ומבקשים לעדכן. זו שיחה, ולא טופס."], ["התשובה שונה מהדוגמה.", "זה בסדר. הבינה לא עונה פעמיים אותו דבר. בודקים שיש את מה שכתוב בסעיף \"סיימתי\"."]],
+    file1: [["הבינה מציגה קוד, ולא קובץ להורדה.", "כותבים: תני לי את זה כקובץ HTML להורדה. אם עדיין אין הורדה, מעתיקים את הקוד לקובץ טקסט, ושומרים אותו בשם studio.html."], ["הקובץ נפתח כטקסט, ולא כדף.", "שם הקובץ צריך להסתיים ב-html. לוחצים עליו בכפתור ימני, ובוחרים לפתוח בדפדפן."], ["הפרויקט לדוגמה לא מופיע.", "לוחצים \"טעינת הדוגמה מחדש\". אם אין כפתור כזה, כותבים לבינה שהוא חסר."]],
+    file: [["נשארו המספרים מהשלב הקודם.", "לוחצים \"טעינת הדוגמה מחדש\". הדפדפן זוכר את הנתונים של הגרסה הקודמת."], ["המספרים שונים ממה שכתוב בסעיף \"סיימתי\".", "כותבים לבינה איזה מספר קיבלתם, ואיזה ציפיתם לקבל."], ["הבינה מציגה קוד, ולא קובץ להורדה.", "כותבים: תני לי את הקובץ המעודכן להורדה."], ["משהו שעבד קודם נשבר.", "פותחים שוב את הקובץ הקודם, אם שמרתם עותק. כותבים לבינה מה נשבר, ומבקשים לתקן בלי לשנות דברים אחרים."]],
+    check: [["בדיקה אחת נכשלה.", "חוזרים לשיחת הבנייה, וכותבים: מה עשיתי, מה ציפיתי לראות, ומה קרה. מורידים קובץ חדש, ובודקים שוב את כל הבדיקות."], ["פתחתם את הקובץ בדפדפן אחר, והנתונים נעלמו.", "הנתונים נשמרים בדפדפן שבו הזנתם אותם. חוזרים לאותו דפדפן."], ["Excel מציג סימנים במקום עברית.", "כותבים לבינה: הייצוא לא נפתח ב-Excel בעברית, תקני."]],
+    tool: [["כפתור בתחנה אפור, ולא נלחץ.", "הצעד הקודם לא הושלם. חוזרים אליו בסרגל הצד, ולוחצים \"המשך\"."], ["מה שרואים שונה מהדוגמה.", "בודקים שלמעלה מסומן \"דוגמה\", ולא \"הדגמה חיה\"."], ["המודל לא מופיע.", "מרעננים את הדף. המודל צריך חיבור לאינטרנט."]],
+    start: [["למעלה מסומן \"הדגמה חיה\".", "לוחצים על \"דוגמה\". במצב חי הכול מתחיל ריק."], ["הדף לא נטען.", "בודקים את החיבור לאינטרנט, ומרעננים."]],
+    share: [["הכתובת מבקשת להיכנס לחשבון.", "כותבים לבינה: הכתובת לא נפתחת בחלון פרטי. מה להגדיר ב-Vercel?"], ["מי שקיבל את הקישור רואה גרסה ישנה.", "מבקשים ממנו לרענן את הדף."]]
+  };
   var PASTE = "מדביקים (Ctrl+V, ובמק Cmd+V), ושולחים עם Enter.";
 
   /* שלבי ההכנה, משותפים למחברת א ולמחברת ב */
   function sClaude() {
-    return { w: "web", t: "פותחים חשבון ב-Claude", why: "Claude היא הבינה שאיתה חושבים, וגם זו שכותבת את הקוד.",
+    return { w: "web", bad: BAD.claude, t: "פותחים חשבון ב-Claude", why: "Claude היא הבינה שאיתה חושבים, וגם זו שכותבת את הקוד.",
       inp: ["מחשב עם דפדפן.", "כתובת מייל."], out: "חשבון פעיל ב-Claude.", open: [["האתר של Claude", "https://claude.ai"]],
       todo: ["נכנסים לאתר של Claude.", "נרשמים עם כתובת המייל, ומאשרים את המייל שנשלח.", "בודקים שבתפריט מופיע Claude Code. אם הוא לא מופיע, שואלים את המרצה."],
       text: "נכנסתי, ואני רואה תיבת הודעה ריקה ואת השם שלי.", ok: "אני בתוך Claude, ורואה תיבת הודעה." };
   }
   function sGit(name) {
-    return { w: "web", t: "פותחים תיקיית קוד ב-GitHub", why: "GitHub שומר את הקוד. תיקיית קוד נקראת שם \"ריפו\".",
+    return { w: "web", bad: BAD.git, t: "פותחים תיקיית קוד ב-GitHub", why: "GitHub שומר את הקוד. תיקיית קוד נקראת שם \"ריפו\".",
       inp: ["כתובת המייל מהשלב הקודם."], out: "תיקיית קוד בשם " + name + ".", open: [["האתר של GitHub", "https://github.com"]], help: HELP,
       todo: ["נכנסים לאתר של GitHub, ונרשמים עם אותה כתובת מייל.", "יוצרים תיקיית קוד חדשה (New repository).", "כותבים בשם: " + name + ".", "מסמנים את האפשרות להוסיף קובץ README, ויוצרים."],
       text: "github.com/ha-shem-sheli/" + name, ok: "יש לי תיקייה בשם " + name + ", ובתוכה קובץ README." };
   }
   function sVercel(name) {
-    return { w: "web", t: "מחברים את Vercel", why: "Vercel הופך את הקוד לאפליקציה עם כתובת ברשת, ומעדכן אותה לבד אחרי כל שינוי.",
+    return { w: "web", bad: BAD.vercel, t: "מחברים את Vercel", why: "Vercel הופך את הקוד לאפליקציה עם כתובת ברשת, ומעדכן אותה לבד אחרי כל שינוי.",
       inp: ["תיקיית הקוד " + name + " מהשלב הקודם."], out: "כתובת ברשת לאפליקציה.", open: [["האתר של Vercel", "https://vercel.com"]], help: HELP, ask: 1,
       todo: ["נכנסים לאתר של Vercel, ובוחרים כניסה עם GitHub.", "מוסיפים פרויקט חדש, ובוחרים את התיקייה " + name + ".", "לוחצים על פריסה (Deploy), ומחכים עד שמופיעה כתובת.", "מעתיקים את הכתובת, ומדביקים אותה בשדה שלמטה."],
       text: name + ".vercel.app", ok: "יש לי כתובת, והיא נפתחת בדפדפן." };
   }
   function sCode(name) {
-    return { w: "code", t: "פותחים שיחת פיתוח", why: "ב-Claude Code הבינה כותבת קוד ישר לתוך התיקייה שלך. את כל הבנייה עושים בשיחה אחת.",
+    return { w: "code", bad: BAD.code, t: "פותחים שיחת פיתוח", why: "ב-Claude Code הבינה כותבת קוד ישר לתוך התיקייה שלך. את כל הבנייה עושים בשיחה אחת.",
       inp: ["חשבון Claude.", "תיקיית הקוד " + name + "."], out: "שיחה פתוחה, מחוברת לתיקייה.", open: [CODE], help: HELP,
       todo: ["נכנסים ל-Claude Code.", "כשמתבקשים, מאשרים חיבור ל-GitHub.", "בוחרים את התיקייה " + name + ".", "משאירים את הלשונית פתוחה. חוזרים אליה בכל שלב."],
       text: "למעלה כתוב " + name + ", ולמטה יש תיבת הודעה.", ok: "אני רואה את השם " + name + " ותיבת הודעה." };
   }
   /* שלב בנייה: פרומפט אחד, ואותו מהלך פיזי בכל פעם */
   function sBuild(o, extra) {
-    o.w = "code";
+    o.w = "code"; o.bad = BAD.build;
     o.inp = o.inp || ["שיחת הפיתוח מהשלב הקודם, פתוחה."];
     o.open = [CODE, LIVE];
     o.todo = [COPY, "עוברים ללשונית של Claude Code, ולוחצים בתוך תיבת ההודעה.", PASTE, "מחכים עד שהבינה מפסיקה לכתוב. זה לוקח כמה דקות.", "כותבים לה: מזגי את השינוי לענף הראשי.", "פותחים את האפליקציה שלך ברשת, ומרעננים את הדף."].concat(extra || []);
     return o;
   }
   function sChat(o, first, extra) {
-    o.w = "claude";
+    o.w = "claude"; o.bad = BAD.chat;
     o.open = [CLAUDE];
     o.todo = [COPY, first ? "פותחים שיחה חדשה ב-Claude, ולוחצים בתוך תיבת ההודעה." : "חוזרים לאותה שיחה ב-Claude, ולוחצים בתוך תיבת ההודעה.", PASTE, "קוראים את התשובה."].concat(extra || []);
     return o;
   }
   /* שלב בנייה של קובץ אחד, בשיחה ב-Claude: בלי תיקיית קוד ובלי כתובת ברשת */
   function sFile(o, first, extra) {
-    o.w = "claude";
+    if (first !== true) { extra = first; first = false; }
+    o.w = "claude"; o.bad = first ? BAD.file1 : BAD.file;
     o.inp = o.inp || ["שיחת הבנייה ב-Claude מהשלב הקודם.", "הקובץ studio.html מהשלב הקודם."];
     o.open = [CLAUDE, FILE];
     o.todo = [COPY, first ? "פותחים שיחה חדשה ב-Claude, ולוחצים בתוך תיבת ההודעה. זו שיחת הבנייה, וממשיכים בה עד הסוף." : "חוזרים לשיחת הבנייה ב-Claude, ולוחצים בתוך תיבת ההודעה.", PASTE, "מחכים עד שהבינה מפסיקה לכתוב, ומציגה קובץ.",
@@ -72,9 +88,9 @@
       "לוחצים על הקובץ לחיצה כפולה. הוא נפתח בדפדפן."].concat(extra || []);
     return o;
   }
-  /* שלב כלי במפגש ג: תחנה אחת באפליקציה */
+  /* שלב כלי בתרגיל ג: תחנה אחת באפליקציה */
   function sTool(o, btns) {
-    o.w = "app";
+    o.w = "app"; o.bad = BAD.tool;
     o.inp = o.inp || ["השלב הקודם, מסומן בווי."];
     o.todo = [GO, "בודקים שלמעלה מסומן \"דוגמה\".", "קוראים את ההסבר, ולוחצים \"המשך\" בתחתית."].concat(btns, ["חוזרים ללשונית של המחברת."]);
     return o;
@@ -84,11 +100,11 @@
      p או b או m הפרומפט, go תחנה באפליקציה, q שאלה לבינה, img או text דוגמה, ok איך יודעים שהצליח */
   var BOOKS = {
     a: {
-      key: "mifgasshim1:nba2", name: "מפגש א", title: "ניהול הסטודיו",
+      key: "mifgasshim1:nba2", name: "תרגיל א", title: "ניהול הסטודיו",
       lead: "בונים כלי שמראה איפה כל פרויקט עומד מול התקציב. התוצאה היא קובץ אחד, שנפתח במחשב שלך.",
       cin: "פרויקט אחד מהמשרד", cout: "קובץ אחד: רמזור תקציב וסקירה שבועית",
       need: ["מחשב עם דפדפן.", "כתובת מייל, לחשבון ב-Claude.", "תיקייה במחשב, לשמירת הקובץ.", "לא צריך GitHub, Vercel או Supabase. הכול נעשה בשיחה ב-Claude."],
-      path: "כל המפגש נעשה בשיחה ב-Claude, והתוצאה היא קובץ HTML אחד.",
+      path: "כל התרגיל נעשה בשיחה ב-Claude, והתוצאה היא קובץ HTML אחד.",
       end: "a-6", endOn: "יש לך כלי שמראה איזה פרויקט חורג, ומה הפעולה הבאה.",
       steps: [
         sClaude(),
@@ -97,7 +113,7 @@
           inp: ["חשבון Claude מהשלב הקודם."], out: "טבלה של חמש ישויות ושדות חובה.",
           text: "פרויקט: שם, מזמין, סטטוס, שכר טרחה מאושר\nשלב: שם, תקציב, סטטוס\nאיש מקצוע: שם, תפקיד, תעריף לשעה\nעלות: תאריך, סכום, סוג\nתקציב: סכום התקציבים של השלבים",
           ok: "יש לי טבלה קצרה: חמש ישויות, ולכל אחת שדות חובה." }, true, ["מוחקים מהטבלה שדות שלא ממלאים במשרד."]),
-        { w: "claude", t: "קובעים שלבים ועלויות", why: "כל פרויקט מתחלק לשלבים, ולכל שלב יש תקציב משלו.",
+        { w: "claude", bad: BAD.chat, t: "קובעים שלבים ועלויות", why: "כל פרויקט מתחלק לשלבים, ולכל שלב יש תקציב משלו.",
           p: "הצע רשימת שלבי עבודה טיפוסית של משרד אדריכלות לפרויקט מסוג [סוג פרויקט], ולכל שלב שלוש עלויות פנימיות אופייניות.",
           inp: ["השיחה ב-Claude מהשלב הקודם.", "סוג של פרויקט אמיתי, למשל: בית פרטי."], out: "רשימת שלבים, ותקציב לכל שלב.", open: [CLAUDE],
           todo: [COPY, "חוזרים לאותה שיחה ב-Claude, ומדביקים בתיבת ההודעה.", "מוחקים את [סוג פרויקט], וכותבים במקומו את סוג הפרויקט.", "שולחים עם Enter.", "כותבים ליד כל שלב את התקציב שלו בשקלים."],
@@ -115,7 +131,7 @@
           out: "אחוז ניצול ורמזור לכל שלב.", ok: "תכנון באדום ב-109%, והפרויקט כולו ב-91%." }, ["לוחצים \"טעינת הדוגמה מחדש\", ומאשרים.", "לוחצים על הפרויקט \"בית פרטי\"."]),
         sFile({ t: "משלימים: גרף וסקירה שבועית", m: 2, img: "a-6", why: "עמוד אחד שמראה לכל הפרויקטים רמזור, חריגה ופעולה הבאה.",
           out: "גרף לכל פרויקט, ועמוד סקירה שבועית.", ok: "אני רואה גרף פסים עם שורת מסקנה, ויש עמוד סקירה שבועית." }, ["לוחצים על \"סקירה שבועית\", וממלאים \"פעולה הבאה\" לפרויקט."]),
-        { w: "file", t: "בודקים שהכלי עובד", why: "כלי גמור הוא כלי שנבדק. חמש בדיקות קצרות, בלי בינה.",
+        { w: "file", bad: BAD.check, t: "בודקים שהכלי עובד", why: "כלי גמור הוא כלי שנבדק. חמש בדיקות קצרות, בלי בינה.",
           inp: ["הקובץ studio.html מהשלב הקודם."], out: "כלי שעובד, ושמור במחשב שלך.", open: [FILE],
           todo: ["פותחים את הקובץ בלחיצה כפולה, ולוחצים על הפרויקט \"בית פרטי\".", "בודקים את המספרים: תכנון 109% באדום, והפרויקט כולו 91%.", "מוסיפים עלות בלי לבחור שלב. הכלי צריך לסרב, ולהסביר למה.", "סוגרים את הדפדפן, ופותחים שוב את הקובץ. מה שהזנתם נשאר.", "בסקירה השבועית לוחצים על הייצוא, ופותחים את הקובץ שירד ב-Excel.", "בדיקה נכשלה? חוזרים לשיחת הבנייה ב-Claude, וכותבים מה עשיתם, מה ציפיתם לראות, ומה קרה."],
           text: "1. המספרים נכונים: 109%, 100%, 72%, והפרויקט 91%.\n2. עלות בלי שלב נדחתה, עם הסבר.\n3. הנתונים נשארו אחרי סגירה ופתיחה.\n4. הסקירה השבועית נפתחה ב-Excel, בעברית.",
@@ -123,14 +139,14 @@
       ]
     },
     b: {
-      key: "mifgasshim1:nb2", name: "מפגש ב", title: "מבחן התב\"ע", repo: "taba",
+      key: "mifgasshim1:nb2", name: "תרגיל ב", title: "מבחן התב\"ע", repo: "taba",
       path: "כאן עוברים מקובץ לאפליקציה ברשת: Claude Code כותב את הקוד, GitHub שומר אותו, ו-Vercel נותן לו כתובת.",
       lead: "בונים אפליקציה שבוחרת חלופת בינוי למגרש.",
       cin: "תב\"ע ומספר מגרש", cout: "חלופת בינוי נבחרת, עם נימוק",
       need: ["מחשב עם דפדפן.", "כתובת מייל.", "לא צריך תב\"ע אמיתית: האפליקציה טוענת תכנית לדוגמה.", "לא צריך Supabase."],
       end: "out-6", endOn: "יש לך אפליקציה חיה שבוחרת חלופת בינוי.",
       steps: [
-        (function (x) { x.todo.push("יש כבר חשבון ממפגש א? מסמנים וי, וממשיכים."); return x; })(sClaude()),
+        (function (x) { x.todo.push("יש כבר חשבון מתרגיל א? מסמנים וי, וממשיכים."); return x; })(sClaude()),
         sGit("taba"), sVercel("taba"), sCode("taba"),
         sBuild({ t: "בונים את השלד", b: "b0", img: "out-1", why: "הפרומפט הראשון מסביר לבינה מי אני, מה האפליקציה עושה, ואיך המסך בנוי.",
           inp: ["שיחת הפיתוח מהשלב הקודם, פתוחה.", "הכתובת של האפליקציה ברשת."], out: "מסך עם כותרת ושלושה שלבים.", ok: "אני רואה כותרת ושלושה שלבים, בעברית, מימין לשמאל." }),
@@ -148,22 +164,22 @@
           out: "רשימה של מה נבדק ומה תוקן.",
           text: "נבדק: המהלך המלא בשני מגרשים, בטלפון, ובלי שגיאות.\nנכשל: 2 בדיקות.\nתוקן, ונבדק שוב: הכול עבר.",
           ok: "הבינה החזירה רשימה של מה נבדק ומה תוקן, והמהלך עובד גם בטלפון." }, ["עוברים בעצמכם את כל המהלך, במחשב ובטלפון."]),
-        { w: "code", t: "משתפים את האפליקציה", p: "הכנה למסירה.\n1. ודא שכל השינויים מוזגו לענף הראשי, ואמור לי אם נשאר משהו פתוח.\n2. עדכן את קובץ README בעברית: שם האפליקציה, מה היא עושה במשפט אחד, הכתובת החיה [להדביק כאן], ואיך משתמשים בה בשלושה צעדים.\n3. כתוב לי בשורה אחת מה האפליקציה לא עושה, כדי שאדע מה לומר כשאציג אותה.", why: "אפליקציה גמורה היא כתובת שנפתחת גם אצל אחרים.",
+        { w: "code", bad: BAD.share, t: "משתפים את האפליקציה", p: "הכנה למסירה.\n1. ודא שכל השינויים מוזגו לענף הראשי, ואמור לי אם נשאר משהו פתוח.\n2. עדכן את קובץ README בעברית: שם האפליקציה, מה היא עושה במשפט אחד, הכתובת החיה [להדביק כאן], ואיך משתמשים בה בשלושה צעדים.\n3. כתוב לי בשורה אחת מה האפליקציה לא עושה, כדי שאדע מה לומר כשאציג אותה.", why: "אפליקציה גמורה היא כתובת שנפתחת גם אצל אחרים.",
           inp: ["שיחת הפיתוח, פתוחה.", "הכתובת של האפליקציה ברשת."], out: "כתובת שאפשר לשלוח.", open: [CODE, LIVE],
           todo: [COPY, "עוברים ללשונית של Claude Code, ומדביקים בתיבת ההודעה.", "מוסיפים בסוף ההודעה את הכתובת של האפליקציה, ושולחים.", "פותחים חלון פרטי בדפדפן, ומדביקים בו את הכתובת.", "שולחים את הכתובת למרצה."],
           text: "taba.vercel.app", ok: "הכתובת נפתחת בחלון פרטי, בלי להיכנס לחשבון." }
       ]
     },
     c: {
-      key: "mifgasshim1:nbc", name: "מפגש ג", title: "מהחלופה למודל עבודה",
+      key: "mifgasshim1:nbc", name: "תרגיל ג", title: "מהחלופה למודל עבודה",
       path: "כאן לא בונים. עובדים באפליקציה של הקורס, ורק דפדפן נדרש.",
       lead: "לוקחים את הבניין שנבחר, ומוציאים ממנו קובץ שנפתח בתוכנת העבודה.",
-      cin: "החלופה שנבחרה במפגש ב", cout: "קובץ IFC, עם שכנים ושמש",
-      need: ["מחשב עם דפדפן, וחיבור לאינטרנט.", "לא צריך חשבון, ולא צריך לסיים קודם את מפגש ב: עובדים על החלופה לדוגמה.", "תוכנת עבודה שפותחת קובץ IFC, למשל Revit. בלי תוכנה כזו, עוצרים אחרי הורדת הקובץ."],
+      cin: "החלופה שנבחרה בתרגיל ב", cout: "קובץ IFC, עם שכנים ושמש",
+      need: ["מחשב עם דפדפן, וחיבור לאינטרנט.", "לא צריך חשבון, ולא צריך לסיים קודם את תרגיל ב: עובדים על החלופה לדוגמה.", "תוכנת עבודה שפותחת קובץ IFC, למשל Revit. בלי תוכנה כזו, עוצרים אחרי הורדת הקובץ."],
       end: "c-6", endOn: "יש לך קובץ IFC של הבניין והשכנים, מוכן לפתיחה בתוכנת העבודה.",
       steps: [
-        { w: "app", t: "פותחים את מפגש ג במצב דוגמה", go: "c/start", gl: "פתיחת מפגש ג", img: "c-0", why: "עובדים על בניין מוכן: החלופה שנבחרה למגרש 633.",
-          inp: ["מחשב עם דפדפן, וחיבור לאינטרנט."], out: "מפגש ג פתוח, עם הבניין לדוגמה.",
+        { w: "app", bad: BAD.start, t: "פותחים את תרגיל ג במצב דוגמה", go: "c/start", gl: "פתיחת תרגיל ג", img: "c-0", why: "עובדים על בניין מוכן: החלופה שנבחרה למגרש 633.",
+          inp: ["מחשב עם דפדפן, וחיבור לאינטרנט."], out: "תרגיל ג פתוח, עם הבניין לדוגמה.",
           todo: [GO, "בודקים שהכפתור \"דוגמה\" מסומן. אם לא, לוחצים עליו.", "קוראים את שורת הפרויקט שמתחת לכותרת.", "חוזרים ללשונית של המחברת."],
           ok: "בשורת הפרויקט כתוב: מגרש 633, חלופה ב." },
         sTool({ t: "מציבים את הבניין במקום", go: "c/volume", img: "c-1", why: "הבניין מקבל כתובת אמיתית ושכנים.",
@@ -190,7 +206,7 @@
   var BID = (location.search.match(/[?&]m=([abc])\b/) || [0, "b"])[1];
   var BOOK = BOOKS[BID], STEPS = BOOK.steps, KEY = BOOK.key;
   function vid(n) { return BID === "b" ? String(n) : BID + "-" + n; }
-  var SECS = [["need", "מה צריך"], ["open", "מה פותחים"], ["todo", "מה עושים"], ["example", "דוגמה"], ["done", "סיימתי"]];
+  var SECS = [["need", "מה צריך"], ["open", "מה פותחים"], ["todo", "מה עושים"], ["example", "דוגמה"], ["bad", "אם זה לא עובד"], ["done", "סיימתי"]];
 
   var S = { done: {}, vids: {}, edit: false, live: "" };
   try { var x = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in x) S[k] = x[k]; } catch (e) { /* אין שמירה */ }
@@ -238,7 +254,7 @@
 
 
   /* ---------- הניתוב: #open, #shlav-N, #end ---------- */
-  function pos() { var m = location.hash.match(/^#shlav-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) return +m[1]; return location.hash === "#end" ? "end" : location.hash === "#kelim" ? "kelim" : "open"; }
+  function pos() { var m = location.hash.match(/^#shlav-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) return +m[1]; return location.hash === "#end" ? "end" : location.hash === "#kelim" ? "kelim" : /^#shut/.test(location.hash) ? "shut" : "open"; }
   function count() { return STEPS.filter(function (_, i) { return S.done[i + 1]; }).length; }
   function nextOpen() { var n = 0; while (n < STEPS.length && S.done[n + 1]) n++; return n < STEPS.length ? "#shlav-" + (n + 1) : "#end"; }
   function shot(name, alt) { return '<a class="shot" href="assets/nb/' + name + '.jpg" target="_blank" rel="noopener"><img src="assets/nb/' + name + '.jpg" alt="' + esc(alt) + '"></a>'; }
@@ -252,7 +268,8 @@
       h += '<a class="r-book' + (cur ? " on" : "") + '" href="notebook.html' + (id === "b" ? "" : "?m=" + id) + '"><b>' + bk.name + "</b><span>" + esc(bk.title) + "</span></a>";
       if (!cur) return;
       h += '<ol class="r-steps"><li><a class="r-step' + (p === "open" ? " on" : "") + '" href="#open"><i></i><span>פתיחה: מה בונים ומה צריך</span></a></li>' +
-        '<li><a class="r-step' + (p === "kelim" ? " on" : "") + '" href="#kelim"><i></i><span>כלי העבודה: מה כל אחד, ומתי צריך</span></a></li>';
+        '<li><a class="r-step' + (p === "kelim" ? " on" : "") + '" href="#kelim"><i></i><span>כלי העבודה: מה כל אחד, ומתי צריך</span></a></li>' +
+        '<li><a class="r-step' + (p === "shut" ? " on" : "") + '" href="#shut"><i></i><span>שאלות ותשובות</span></a></li>';
       STEPS.forEach(function (st, i) {
         var n = i + 1;
         h += '<li><a class="r-step' + (p === n ? " on" : "") + (S.done[n] ? " done" : "") + '" href="#shlav-' + n + '"><i>' + n + "</i><span>" + esc(st.t) + "<small>" + WHERE[st.w][0].split(" · ")[0] + "</small></span></a>";
@@ -290,10 +307,24 @@
   function kelimHtml() {
     return '<p class="kick">' + BOOK.name + ' · כלי העבודה</p><h1>מתחילים מקובץ אחד. מוסיפים כלי רק כשיש סיבה.</h1>' +
       '<p class="why"><mark>' + esc(BOOK.path) + "</mark></p>" +
-      "<section><h2>שתי דרכים לבנות</h2>" + '<div class="two"><div><h3>קובץ אחד</h3>' + ol(["בונים בשיחה ב-Claude.", "מורידים קובץ HTML, ופותחים אותו בלחיצה כפולה.", "הנתונים נשמרים בדפדפן שלך בלבד.", "אין חשבונות נוספים, ואין מה לתחזק."]) + "<p>מתאים לכלי אישי. כך עובדים במפגש א.</p></div>" +
-        "<div><h3>אפליקציה ברשת</h3>" + ol(["בונים ב-Claude Code, בתוך תיקיית קוד ב-GitHub.", "Vercel נותן כתובת, וכל אחד יכול לפתוח אותה.", "כל שינוי מתעדכן בכתובת לבד.", "שלושה חשבונות, ושלושה חיבורים ביניהם."]) + "<p>מתאים לכלי שאחרים משתמשים בו. כך עובדים במפגש ב.</p></div></div></section>" +
+      "<section><h2>שתי דרכים לבנות</h2>" + '<div class="two"><div><h3>קובץ אחד</h3>' + ol(["בונים בשיחה ב-Claude.", "מורידים קובץ HTML, ופותחים אותו בלחיצה כפולה.", "הנתונים נשמרים בדפדפן שלך בלבד.", "אין חשבונות נוספים, ואין מה לתחזק."]) + "<p>מתאים לכלי אישי. כך עובדים בתרגיל א.</p></div>" +
+        "<div><h3>אפליקציה ברשת</h3>" + ol(["בונים ב-Claude Code, בתוך תיקיית קוד ב-GitHub.", "Vercel נותן כתובת, וכל אחד יכול לפתוח אותה.", "כל שינוי מתעדכן בכתובת לבד.", "שלושה חשבונות, ושלושה חיבורים ביניהם."]) + "<p>מתאים לכלי שאחרים משתמשים בו. כך עובדים בתרגיל ב.</p></div></div></section>" +
       '<section><h2>הכלים, אחד אחד</h2><ol class="kelim">' + KELIM.map(function (k) { return "<li><h3>" + k[0] + "</h3><p>" + k[1] + '</p><p class="anec">' + k[2] + '</p><p class="when"><b>מתי צריך:</b> ' + k[3] + "</p></li>"; }).join("") + "</ol></section>" +
-      "<section><h2>מה צריך בכל מפגש</h2>" + ol(["מפגש א: Claude בלבד. התוצאה היא קובץ אחד.", "מפגש ב: Claude Code, GitHub ו-Vercel. התוצאה היא כתובת ברשת.", "מפגש ג: רק דפדפן. עובדים באפליקציה של הקורס."]) + "</section>" +
+      "<section><h2>מה צריך בכל תרגיל</h2>" + ol(["תרגיל א: Claude בלבד. התוצאה היא קובץ אחד.", "תרגיל ב: Claude Code, GitHub ו-Vercel. התוצאה היא כתובת ברשת.", "תרגיל ג: רק דפדפן. עובדים באפליקציה של הקורס."]) + "</section>" +
+      '<nav class="walk2"><a class="btn" href="#open">לפתיחה</a><a class="btn bx" href="' + nextOpen() + '">לשלבים</a></nav>';
+  }
+  function badHtml(list) { return '<ol class="bad">' + list.map(function (b) { return '<li><p class="prob">' + esc(b[0]) + '</p><p class="fix">' + esc(b[1]) + "</p></li>"; }).join("") + "</ol>"; }
+  /* שאלות ותשובות: מקור אחד ב-assets/qa.js. השאלה מופיעה גם בשלב שבו היא עולה */
+  var QA = window.QA || [], QAT = { a: { 1: "kelim", 2: "safa", 5: "shita" }, b: { 4: "kelim", 5: "shita", 6: "yeda" }, c: { 7: "kelim" } }[BID] || {};
+  function qaOf(id) { for (var k = 0; k < QA.length; k++) if (QA[k].id === id) return QA[k]; }
+  function qaBox(n) { var q = qaOf(QAT[n]); return q ? '<p class="qhere"><span>שאלה שעולה כאן</span><a class="btn" href="#shut-' + q.id + '">' + esc(q.q) + "</a></p>" : ""; }
+  function qaBody(q) {
+    return '<p class="why"><mark>' + esc(q.a) + "</mark></p>" + ol(q.pts) + "<h3>איפה זה לא עובד, ומה עושים</h3>" + badHtml(q.bad) +
+      '<h3>איפה זה בתהליך</h3><ul class="opens">' + q.go.map(function (g) { return '<li><a class="btn" href="' + esc(g[1]) + '">' + esc(g[0]) + "</a></li>"; }).join("") + "</ul>";
+  }
+  function shutHtml(openId) {
+    return '<p class="kick">' + BOOK.name + ' · שאלות ותשובות</p><h1>ארבע שאלות שעולות לפני שמתחילים</h1><p class="why">לוחצים על שאלה, והתשובה נפתחת.</p>' +
+      QA.map(function (q, k) { var on = q.id === openId; return '<section class="qa" id="qa-' + q.id + '"><button class="qa-q' + (on ? " on" : "") + '" type="button" data-qa aria-expanded="' + on + '"><i>' + (k + 1) + "</i><span>" + esc(q.q) + '</span></button><div class="qa-a"' + (on ? "" : " hidden") + ">" + qaBody(q) + "</div></section>"; }).join("") +
       '<nav class="walk2"><a class="btn" href="#open">לפתיחה</a><a class="btn bx" href="' + nextOpen() + '">לשלבים</a></nav>';
   }
   function stepHtml(st, i) {
@@ -311,7 +342,8 @@
       "</section>" +
       '<section id="sec-example"><h2><i>4</i>דוגמה: כך זה נראה כשמצליחים</h2>' + (st.img ? shot(st.img, "דוגמה לתוצאה של שלב " + n) : '<pre class="ex">' + esc(st.text) + "</pre>") +
         '<div data-vid="' + n + '">' + vidHtml(n) + "</div></section>" +
-      '<section id="sec-done"><h2><i>5</i>סיימתי</h2><label class="vee' + (on ? " on" : "") + '"><input type="checkbox" data-done="' + n + '"' + (on ? " checked" : "") + "><span><b>" + esc(st.ok) + "</b>אם זה מה שרואים, מסמנים וי.</span></label></section>" +
+      '<section id="sec-bad"><h2><i>5</i>אם זה לא עובד</h2>' + badHtml(st.bad) + qaBox(n) + "</section>" +
+      '<section id="sec-done"><h2><i>6</i>סיימתי</h2><label class="vee' + (on ? " on" : "") + '"><input type="checkbox" data-done="' + n + '"' + (on ? " checked" : "") + "><span><b>" + esc(st.ok) + "</b>אם זה מה שרואים, מסמנים וי.</span></label></section>" +
       '<nav class="walk2">' + (n > 1 ? '<a class="btn" href="#shlav-' + (n - 1) + '">השלב הקודם</a>' : '<a class="btn" href="#open">לפתיחה</a>') +
         '<a class="btn bx' + (on ? "" : " wait") + '" id="fwd" href="' + (last ? "#end" : "#shlav-" + (n + 1)) + '">' + (last ? "לסיום" : "לשלב " + (n + 1) + ": " + esc(STEPS[n].t)) + "</a></nav>";
   }
@@ -341,8 +373,8 @@
     var p = pos();
     document.title = BOOK.title + " · מחברת התרגיל של " + BOOK.name;
     $("#rail").innerHTML = railHtml(p);
-    $("#nbWhere").textContent = BOOK.name + " · " + (p === "open" ? "פתיחה" : p === "kelim" ? "כלי העבודה" : p === "end" ? "סיום" : "שלב " + p + " מתוך " + STEPS.length);
-    $("#pane").innerHTML = p === "open" ? openHtml() : p === "kelim" ? kelimHtml() : p === "end" ? endHtml() : stepHtml(STEPS[p - 1], p - 1);
+    $("#nbWhere").textContent = BOOK.name + " · " + (p === "open" ? "פתיחה" : p === "kelim" ? "כלי העבודה" : p === "shut" ? "שאלות ותשובות" : p === "end" ? "סיום" : "שלב " + p + " מתוך " + STEPS.length);
+    $("#pane").innerHTML = p === "open" ? openHtml() : p === "kelim" ? kelimHtml() : p === "shut" ? shutHtml(location.hash.slice(6)) : p === "end" ? endHtml() : stepHtml(STEPS[p - 1], p - 1);
     document.body.classList.remove("rail-open");
     status();
     if (!keep) window.scrollTo({ top: 0, behavior: "instant" });
@@ -362,6 +394,7 @@
     else if ((a = t.getAttribute("data-copyh")) !== null) copy(STEPS[+a].help, toast);
     else if (t.hasAttribute("data-show")) { var pre = t.parentNode.querySelector("pre"); pre.hidden = !pre.hidden; t.textContent = pre.hidden ? "הצגת הפרומפט" : "הסתרת הפרומפט"; }
     else if (t.hasAttribute("data-dl")) download(toast);
+    else if (t.closest && t.closest("[data-qa]")) { var qb = t.closest("[data-qa]"), qd = qb.nextElementSibling; qd.hidden = !qd.hidden; qb.classList.toggle("on", !qd.hidden); qb.setAttribute("aria-expanded", String(!qd.hidden)); }
     else if ((a = t.getAttribute("data-sec")) !== null) { var el = $("#sec-" + a); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); document.body.classList.remove("rail-open"); }
     else if (t.id === "railBtn") document.body.classList.toggle("rail-open");
     else if (t.hasAttribute("data-live")) { S.live = $("#liveIn").value.trim(); var okU = liveUrl(); if (!okU) S.live = ""; save(); $("#liveMsg").textContent = okU ? "נשמר. הכתובת תופיע ככפתור בכל שלב." : "זו לא כתובת תקינה. היא צריכה להיראות כך: https://" + (BOOK.repo || "app") + ".vercel.app"; }
@@ -389,11 +422,13 @@
         }).join("");
         body += "<section><h2><i>" + (i + 1) + "</i>" + esc(st.t) + "</h2><p>" + esc(st.why) + "</p><p class=io>איפה עובדים: " + WHERE[st.w][0] + "<br>קלט: " + esc(st.inp[0]) + "<br>פלט: " + esc(st.out) + "</p>" +
           "<h3>1. מה צריך לפני שמתחילים</h3>" + li(st.inp) + "<h3>2. מה פותחים</h3><ul>" + opens + "</ul><h3>3. מה עושים</h3><ol>" +
-          st.todo.map(function (x) { return "<li>" + (x === COPY ? "מעתיקים את הפרומפט שלמטה." : x === GO ? "פותחים את " + (st.gl ? "מפגש ג" : "התחנה") + " באפליקציה של הקורס." : esc(x)) + "</li>"; }).join("") + "</ol>" +
+          st.todo.map(function (x) { return "<li>" + (x === COPY ? "מעתיקים את הפרומפט שלמטה." : x === GO ? "פותחים את " + (st.gl ? "תרגיל ג" : "התחנה") + " באפליקציה של הקורס." : esc(x)) + "</li>"; }).join("") + "</ol>" +
           (pr ? "<h3>הפרומפט</h3><pre>" + esc(pr) + "</pre>" : "") + (st.q ? "<h3>שאלה לבינה</h3><pre>" + esc(st.q) + "</pre>" : "") +
           "<h3>4. דוגמה: כך זה נראה כשמצליחים</h3>" + (st.img ? (imgs[i] ? '<img src="' + imgs[i] + '" alt="דוגמה">' : "<p>התמונה לא נטענה.</p>") : "<pre>" + esc(st.text) + "</pre>") +
-          "<h3>5. סיימתי</h3><label class=v><input type=checkbox" + (S.done[i + 1] ? " checked" : "") + "> " + esc(st.ok) + "</label></section>";
+          "<h3>5. אם זה לא עובד</h3><ol>" + st.bad.map(function (b) { return "<li><b>" + esc(b[0]) + "</b><br>" + esc(b[1]) + "</li>"; }).join("") + "</ol>" +
+          "<h3>6. סיימתי</h3><label class=v><input type=checkbox" + (S.done[i + 1] ? " checked" : "") + "> " + esc(st.ok) + "</label></section>";
       });
+      body += "<section><h2>שאלות ותשובות</h2>" + QA.map(function (q) { return "<h3>" + esc(q.q) + "</h3><p><b>" + esc(q.a) + "</b></p>" + li(q.pts) + "<p><b>איפה זה לא עובד, ומה עושים</b></p><ol>" + q.bad.map(function (b) { return "<li><b>" + esc(b[0]) + "</b><br>" + esc(b[1]) + "</li>"; }).join("") + "</ol>"; }).join("") + "</section>";
       var last = imgs[imgs.length - 1];
       body += "<section><h2>התוצאה הסופית</h2><p>" + esc(BOOK.endOn) + "</p>" + (last ? '<img src="' + last + '" alt="התוצאה הסופית">' : "") + "</section>";
       var css = "body{font-family:Heebo,Arial,sans-serif;max-width:820px;margin:0 auto;padding:28px 20px 60px;line-height:1.7;color:#151515;font-size:17px}h1{font-size:38px;font-weight:300;margin:0}h2{font-size:24px;margin:0 0 6px;display:flex;gap:12px;align-items:center}h2 i{font-style:normal;background:#151515;color:#fff;min-width:36px;height:36px;display:grid;place-items:center;font-size:17px}h3{font-size:16px;margin:20px 0 4px}section{border-top:2px solid #151515;margin-top:36px;padding-top:20px;break-inside:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;background:#f3f3f1;padding:14px 16px;border-inline-start:3px solid #7a1f2e;font-size:15px}img{max-width:100%;border:1px solid #ddd}.k{color:#666;margin:0 0 12px}.io{background:#f3f3f1;padding:10px 14px}.v{display:block;background:#e8f2ec;padding:12px 14px;font-weight:700}.v input{width:22px;height:22px;vertical-align:middle;margin-inline-end:8px}a{color:#7a1f2e;overflow-wrap:anywhere}";
