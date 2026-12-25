@@ -29,6 +29,15 @@
   .p-h .tag { font-size: 13px; border: 1px solid var(--ink); padding: 1px 8px; }
   .p-h .btn { margin-inline-start: auto; padding: 5px 12px; font-size: 14px; }
   pre { margin: 0; white-space: pre-wrap; font: inherit; background: #f4f4f2; padding: 14px 16px; border-inline-start: 4px solid var(--ink); }
+  figure.built { margin: 10px 0; border: 3px solid #2b2b2b; background: #2b2b2b; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  figure.built figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; color: #fff; font-size: 13px; }
+  figure.built figcaption i { width: 9px; height: 9px; border-radius: 50%; background: #8a8a8a; flex: none; }
+  figure.built figcaption span { margin-inline-start: 8px; }
+  figure.built img { display: block; width: 100%; height: auto; aspect-ratio: 1240 / 760; }
+  figure.built a { display: block; }
+  .ex-gal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .ex-gal figure.built { margin: 0; }
+  @media (max-width: 700px) { .ex-gal { grid-template-columns: 1fr; } }
   .note { font-size: 14px; color: #555; background: #faf6e6; padding: 10px 14px; margin-top: 30px; }
   @media print { .acts, .p-h .btn { display: none; } .p { break-inside: avoid; } }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
@@ -39,29 +48,31 @@
 <script src="assets/prompts-a.js"></script>
 <script src="assets/prompts-b.js"></script>
 <script src="assets/talk-a.js"></script>
+<script src="assets/exercises.js"></script>
 <script>
 (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var id = /[?&]m=b/.test(location.search) ? "b" : "a", T = window.TALK_A || { think: [] };
   var SETS = {
     a: { name: "תרגיל א", title: "ניהול הסטודיו", prod: "built/studio.html", back: "index.html#b",
-      lead: "שבעה טקסטים, לפי הסדר. מעתיקים אחד, מדביקים, שולחים, ובודקים. רק אז עוברים לבא.",
+      lead: "שבעה טקסטים, לפי הסדר, והכול ב-Claude. מעתיקים אחד, מדביקים, שולחים, ובודקים. רק אז עוברים לבא.",
       groups: [
         ["ב-Claude: פותחים פרויקט בשם \"ניהול הסטודיו\"", [["הוראות הפרויקט", "Claude · הוראות הפרויקט", T.project]]],
-        ["ב-Claude, בשיחה בתוך הפרויקט: חושבים", T.think.map(function (t) { return [t.t, "Claude · שיחה", t.p]; })],
-        ["ב-Claude Code, בתיקייה ריקה: בונים", (window.MVP_PROMPTS || []).map(function (m) { return [m.t, "Claude Code · בנייה", m.x]; })]],
+        ["ב-Claude, בשיחה בתוך הפרויקט: חושבים", T.think.map(function (t) { return [t.t, "Claude · שיחת חשיבה", t.p]; })],
+        ["ב-Claude, בשיחה חדשה באותו פרויקט: בונים", (window.MVP_PROMPTS || []).map(function (m, i) { return [m.t, "Claude · שיחת בנייה", m.x, (T.build[i] || {}).img]; })]],
       note: "שלושת פרומפטי הבנייה הורצו כלשונם, אחד אחרי השני, והכלי שיצא מהם מוצג בכפתור שלמעלה. נוסח הוראות הפרויקט הוא הצעה שלא נבדקה בהרצה." },
     b: { name: "תרגיל ב", title: "מבחן התב\"ע", prod: "built/index.html", back: "index.html#a",
       lead: "שישה פרומפטים, לפי הסדר. מעתיקים אחד, מדביקים ב-Claude Code, שולחים, ובודקים. רק אז עוברים לבא.",
-      groups: [["ב-Claude Code: בונים", (window.BUILD_PROMPTS || []).map(function (m) { return [m.t, "Claude Code · בנייה", m.x]; })]],
+      groups: [["ב-Claude Code: בונים", (window.BUILD_PROMPTS || []).map(function (m, i) { return [m.t, "Claude Code · בנייה", m.x, "assets/nb/out-" + (i + 1) + ".jpg"]; })]],
       note: "ששת הפרומפטים הורצו כלשונם, אחד אחרי השני, והאפליקציה שיצאה מהם מוצגת בכפתור שלמעלה." }
-  }, S = SETS[id], all = [], n = 0;
+  }, S = SETS[id], E = (window.EX || {})[id], all = [], n = 0;
   var h = '<p class="kick">' + S.name + ' · כל הפרומפטים ברצף</p><h1>' + esc(S.title) + '</h1><p class="lead">' + esc(S.lead) + "</p>" +
-    '<p class="acts"><a class="btn go" href="' + S.prod + '" target="_blank" rel="noopener">פתיחת הממשק שנבנה מהפרומפטים האלה</a><button class="btn" type="button" id="dl">הורדה כקובץ</button><button class="btn" type="button" onclick="print()">הדפסה</button><a class="btn" href="' + S.back + '">חזרה לתרגיל</a></p>';
+    '<p class="acts"><a class="btn go" href="' + S.prod + '" target="_blank" rel="noopener">פתיחת הממשק שנבנה מהפרומפטים האלה</a><button class="btn" type="button" id="dl">הורדה כקובץ</button><button class="btn" type="button" onclick="print()">הדפסה</button><a class="btn" href="' + S.back + '">חזרה לתרגיל</a></p>' +
+    '<h2>הכלי הסופי: כל המסכים</h2>' + window.BUILT_GALLERY(E) + '<p class="op">מכאן והלאה: הפרומפטים שבנו אותו, לפי הסדר. אחרי כל פרומפט בנייה מוצג מה שהוא בנה.</p>';
   S.groups.forEach(function (g) {
     h += "<h2>" + esc(g[0]) + "</h2>";
     g[1].forEach(function (p) { n++; all.push(n + ". " + p[0] + " (" + p[1] + ")\n\n" + p[2]);
-      h += '<div class="p"><div class="p-h"><span class="n">' + n + "</span><b>" + esc(p[0]) + '</b><span class="tag">' + esc(p[1]) + '</span><button class="btn" type="button" data-i="' + (n - 1) + '">העתק</button></div><pre>' + esc(p[2]) + "</pre></div>"; });
+      h += '<div class="p"><div class="p-h"><span class="n">' + n + "</span><b>" + esc(p[0]) + '</b><span class="tag">' + esc(p[1]) + '</span><button class="btn" type="button" data-i="' + (n - 1) + '">העתק</button></div><pre>' + esc(p[2]) + "</pre>" + (p[3] ? '<p class="op">מה הפרומפט הזה בנה:</p>' + window.BUILT_SHOT(p[3], p[3], "אחרי פרומפט " + n) : "") + "</div>"; });
   });
   h += '<p class="note">' + esc(S.note) + "</p>";
   document.title = S.name + ": כל הפרומפטים ברצף";

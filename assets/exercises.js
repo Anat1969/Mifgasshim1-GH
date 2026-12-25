@@ -1,14 +1,14 @@
 /* תדריך לכל תרגיל. מקור אחד: דף הפתיחה של התרגיל באפליקציה (app.js) והפתיחה של המחברת (notebook.js).
    build: מה בונים. prep: מה מכינים מראש. out: מה מקבלים בסוף. can: מה הכלי יודע לעשות. up: איך אפשר לשדרג. no: מה הוא לא עושה. */
 window.EX = {
-  a: { name: "תרגיל א", title: "ניהול הסטודיו", all: "prompts.html?m=a", prod: "built/studio.html", img: "assets/nb/a-6.jpg", made: "הכלי שנבנה",
+  a: { name: "תרגיל א", title: "ניהול הסטודיו", all: "prompts.html?m=a", prod: "built/studio.html", img: "assets/nb/fa-2.jpg", made: "הכלי שנבנה", shots: [["assets/nb/fa-1.jpg", "רשימת הפרויקטים"], ["assets/nb/fa-2.jpg", "דף פרויקט: תקציב, רמזור וגרף"], ["assets/nb/fa-3.jpg", "דף פרויקט: שלבים ועלויות"], ["assets/nb/fa-4.jpg", "סקירה שבועית"]],
     build: "בונים כלי שמראה, לכל פרויקט במשרד, איפה הוא עומד מול התקציב.",
     prep: ["רשימת הפרויקטים הפעילים במשרד: שם ומזמין.", "שכר הטרחה שסוכם לכל פרויקט.", "חלוקה של כל פרויקט לשלבים, ותקציב לכל שלב.", "מה כבר הוצאתם בכל שלב: שעות צוות, יועצים והוצאות. מספיק קובץ Excel, או דף.", "אין נתונים בהישג יד? מתחילים עם פרויקט הדוגמה שבכלי, ומחליפים אחר כך."],
     out: "קובץ אחד שנפתח במחשב שלך: רמזור לכל שלב, גרף, וסקירה שבועית של כל הפרויקטים.",
     can: ["מציג רשימת פרויקטים, ודף לכל פרויקט עם השלבים שלו.", "רושם עלות על שלב: שעות צוות, יועץ או הוצאה.", "מחשב לכל שלב כמה מהתקציב נוצל, וכמה נשאר.", "צובע כל שלב: ירוק, צהוב או אדום.", "מציג גרף, עם קו ב-80% וקו ב-100%.", "מרכז סקירה שבועית: רמזור, חריגה, ופעולה הבאה לכל פרויקט.", "מייצא את הסקירה לקובץ שנפתח ב-Excel.", "שומר את הנתונים בדפדפן שלך, בלי חשבון ובלי אינטרנט."],
     up: ["עריכה ומחיקה של פרויקט ושל שלב.", "לוח זמנים: תאריך יעד לכל שלב, ורמזור גם לאיחור.", "ייבוא של שעות מקובץ Excel, במקום להקליד.", "גיבוי: ייצוא וייבוא של כל הנתונים לקובץ.", "שיתוף עם הצוות. כאן כבר צריך כתובת ברשת ובסיס נתונים משותף."],
     no: ["הנתונים נשמרים בדפדפן אחד. במחשב אחר הכלי מתחיל ריק."] },
-  b: { name: "תרגיל ב", title: "מבחן התב\"ע", all: "prompts.html?m=b", prod: "built/index.html", img: "assets/nb/out-6.jpg", made: "האפליקציה שנבנתה",
+  b: { name: "תרגיל ב", title: "מבחן התב\"ע", all: "prompts.html?m=b", prod: "built/index.html", img: "assets/nb/out-6.jpg", made: "האפליקציה שנבנתה", shots: [["assets/nb/out-2.jpg", "מסמכים ותכנית"], ["assets/nb/out-3.jpg", "מגרש ובניין"], ["assets/nb/out-4.jpg", "דרישות"], ["assets/nb/out-5.jpg", "שלוש חלופות"], ["assets/nb/out-6.jpg", "הכרעה"]],
     build: "בונים אפליקציה שהופכת תב\"ע ומספר מגרש לשלוש חלופות בינוי, ובוחרת אחת.",
     prep: ["הוראות התכנית, ובעיקר טבלת הזכויות (טבלה 5).", "התשריט של התכנית.", "מספר המגרש שעליו מתכננים.", "דרישות היזם: כמה יחידות, כמה קומות, ומה הכי חשוב לו.", "מקורות נוספים, אם יש: הנחיות מרחביות ותקנות.", "אין תב\"ע בהישג יד? האפליקציה טוענת תכנית לדוגמה."],
     out: "כתובת ברשת, ובה: מודל של התכנית, שלוש חלופות בינוי, וחלופה נבחרת עם נימוק.",
@@ -25,9 +25,9 @@ window.EX = {
 };
 window.EX_HTML = function (e, esc) {
   function ol(l) { return "<ol>" + l.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ol>"; }
-  var see = e.prod ? '<div class="ex-see"><div class="ex-see-t"><h3>קודם רואים את הסוף</h3><p>זה מה שיוצא מהפרומפטים, כשמריצים אותם אחד אחרי השני.</p>' +
+  var see = e.prod ? '<div class="ex-see"><div class="ex-see-t"><h3>קודם רואים את הסוף</h3><p>זה מה שיוצא מהפרומפטים, כשמריצים אותם אחד אחרי השני: ' + e.shots.length + " מסכים.</p>" +
     '<p class="ex-acts"><a class="btn" href="' + e.all + '" target="_blank" rel="noopener">כל הפרומפטים, מההתחלה עד הסוף</a><a class="btn go" href="' + e.prod + '" target="_blank" rel="noopener">פתיחת ' + esc(e.made) + "</a></p></div>" +
-    window.BUILT_SHOT(e.img, e.prod, e.made) + "</div>" : "";
+    window.BUILT_GALLERY(e) + "</div>" : "";
   return '<div class="ex-brief"><p class="ex-build">' + esc(e.build) + "</p>" + see +
     '<div class="ex-grid"><section><h3>מה מכינים מראש</h3><p class="ex-sub">מסמכים, קבצים ומידע.</p>' + ol(e.prep) + "</section>" +
     '<section><h3>מה מקבלים בסוף</h3><p class="ex-out">' + esc(e.out) + "</p><h3>מה הכלי יודע לעשות</h3>" + ol(e.can) + "</section>" +
@@ -60,7 +60,7 @@ window.NEXT = {
   ],
   [
    "מה צריך כדי לבנות",
-   "Claude, או Claude Code",
+   "Claude בלבד",
    "גם GitHub, Vercel ו-Supabase"
   ],
   [
@@ -130,4 +130,9 @@ window.NEXT_HTML = function (esc, icon) {
 window.BUILT_SHOT = function (img, href, label) {
   return '<figure class="built"><figcaption><i></i><i></i><i></i><span>' + (label || "הכלי שנבנה") + " · לא חלק מאפליקציית הלימוד</span></figcaption>" +
     '<a href="' + (href || img) + '" target="_blank" rel="noopener"><img src="' + img + '" alt="צילום של ' + (label || "הכלי שנבנה") + '"></a></figure>';
+};
+
+/* כל המסכים של מה שנבנה, אחד ליד השני */
+window.BUILT_GALLERY = function (e) {
+  return '<div class="ex-gal">' + e.shots.map(function (s, i) { return window.BUILT_SHOT(s[0], s[0], "מסך " + (i + 1) + " מתוך " + e.shots.length + ": " + s[1]); }).join("") + "</div>";
 };

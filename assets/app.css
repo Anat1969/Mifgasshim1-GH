@@ -903,7 +903,9 @@ body[data-cmode="example"] [data-only="clive"], body:not([data-cmode="example"])
 }
 
 /* קודם רואים את הסוף: שני כפתורים וצילום ממוסגר, לפני התדריך */
-.ex-see { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: center; margin: 0 0 22px; }
+.ex-see { margin: 0 0 22px; }
+.ex-gal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.ex-gal figure.built { margin: 0; max-width: none; }
 .ex-see h3 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
 .ex-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .ex-acts .btn { min-height: 44px; white-space: normal; }
@@ -925,5 +927,5 @@ figure.built a { display: block; }
 /* וי קטן בסרגל שמעל התוכן */
 #mark { width: auto; }
 .st-end { justify-content: flex-end; }
-@media (max-width: 900px) { .ex-see { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .ex-gal { grid-template-columns: 1fr; } }
 figure.built img { aspect-ratio: 1240 / 760; }
