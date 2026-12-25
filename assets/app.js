@@ -94,7 +94,7 @@
   var SKILLS = [
     { n: "צ'אט של Claude", icon: "claude", url: "https://claude.ai", yes: "**חשיבה**, **אפיון**, ניסוח פרומפטים, חקירה ושאלות על מושגים.", no: "בנייה מתמשכת של קוד או פריסה." },
     { n: "Cowork", icon: "claude", yes: "עבודה מתמשכת על **מסמכים ומקורות** לאורך זמן.", no: "בנייה ופריסה של אפליקציה." },
-    { n: "Claude Code", icon: "claude", url: "https://claude.ai/code", yes: "**בנייה**, תיקון, בדיקות, מיזוג, **פריסה** ואוטומציה בתוך מאגר הקוד.", no: "החלטה על מה לבנות. זה נעשה לפני." },
+    { n: "Claude Code", icon: "claude", url: "https://claude.ai/code", yes: "**בנייה**, תיקון, בדיקות, מיזוג, **פריסה** ואוטומציה בתוך מאגר הקוד.", no: "החלטה על מה לבנות. את זה עושים לפני." },
     { n: "GitHub", icon: "github", url: "https://github.com", yes: "**מאגר הקוד**, ענפים, Pull Requests והיסטוריית שינויים.", no: "שמירת מפתחות סודיים." },
     { n: "Vercel", icon: "vercel", url: "https://vercel.com", yes: "**פריסה** של האפליקציה, תצוגה מקדימה לכל ענף ו**כתובת ציבורית**.", no: "אחסון נתונים. הנתונים נשמרים ב-Supabase." },
     { n: "Supabase", icon: "supabase", url: "https://supabase.com", yes: "**בסיס נתונים**, אימות משתמשים ואחסון קבצים, עם Row Level Security.", no: "לוגיקת ממשק." },
@@ -173,27 +173,10 @@
     post: "רומא, מילאנו, וונציה. אשדוד.\n\nקולנוע, הדרכת טיולים... תמיד לספר את הסיפור. ואני, מתלבטת אם זה תפקיד או הרגל.\n\nעכשיו כלים. לא עוד תוכנית."
   };
   var PAGES = { home: "בית", guide: "כללי", a: 'מפגש ב: מבחן התב"ע', b: "מפגש א: ניהול הסטודיו", c: "מפגש ג: מהחלופה למודל עבודה" };
-  var GROUPS = { open: ["פתיחה", ""], learn: ["נלמד", "ידע"], understand: ["נבין", "הבנה"], do: ["נעשה", "יישום"] };
-  var GROUP_ORDER = ["open", "learn", "understand", "do"];
+  /* הסדר בסרגל הצד: רמה 1 היא הדפים */
+  var RAIL_PAGES = [["guide", "כללי", ""], ["b", "מפגש א", "ניהול הסטודיו"], ["a", "מפגש ב", 'מבחן התב"ע'], ["c", "מפגש ג", "מהחלופה למודל עבודה"]];
 
   /* ---------- בניית הדפים שנגזרים מנתונים ---------- */
-  var STAGE_INTRO = {
-    a: {
-      learn: { t: "ממסמכים לטבלה אחת.", x: "מעלים את מסמכי התכנית. מזינים מספר מגרש. ==הבינה מחלצת טבלת זכויות, עם מקור לכל ערך.==" },
-      understand: { t: "מהטבלה למודל.", x: "==המודל נבנה רק מהטבלה.== קודם מעטפת הבנייה, ובתוכה **שלוש חלופות**." },
-      do: { t: "מהמודל להכרעה.", x: "כל חלופה נבדקת מול התב\"ע ומול היזם. ==בוחרים אחת, בנימוק.==" }
-    },
-    b: {
-      learn: { t: "מה הכלי מחזיק.", x: "מפרקים את המשרד ל**חמש ישויות**. ==לכל ישות שדות חובה בלבד.==" },
-      understand: { t: "איך הדברים קשורים.", x: "מחברים את הישויות זו לזו. ==קובעים מתי סטייה הופכת לסיכון.==" },
-      do: { t: "בונים ומפעילים.", x: "מזינים **פרויקט אחד** במלואו. ==בונים סקירה שבועית בעמוד אחד.==" }
-    },
-    c: {
-      learn: { t: "מה קיים.", x: "הוולום הנבחר **נכנס למרחב**, ואוספים את העובדות על המגרש וסביבתו. ==עובדות לפני שרטוט.==" },
-      understand: { t: "מה מותר ומה דוחף.", x: "כללים, שמש ורוח. ==בודקים היתכנות לפני שמציירים שורה אחת.==" },
-      do: { t: "מה רוצים.", x: "כוונת העיצוב **הופכת לשפה עיצובית**, וכל השכבות מתאגדות ל==מודל אחד מוכן לייצוא.==" }
-    }
-  };
   function barsHTML() {
     var total = { b: 0, a: 0 };
     var rows = EXAMPLE.map(function (r) {
@@ -211,7 +194,7 @@
         "<h1>" + esc(n.t) + "</h1>" +
         '<div class="step" data-step="explain" data-label="ההסבר"><p class="what">' + rich(n.lead) + "</p></div>" +
         '<div class="step io" data-step="prompt" data-label="פרומפט">' +
-          '<div class="io-in"><h3>קלט</h3><p class="io-q">הפרומפט לבינה</p><div class="prompt" data-open data-label="פרומפט לתחנה ' + (i + 1) + '"><pre>' + esc(n.prompt) + '</pre></div>' +
+          '<div class="io-in"><h3>קלט</h3><p class="io-q">הפרומפט לבינה</p><div class="prompt" data-label="פרומפט לתחנה ' + (i + 1) + '"><pre>' + esc(n.prompt) + '</pre></div>' +
           '<div class="io-act"><button class="btn dark" type="button" data-reveal>מה אמור לצאת</button></div></div>' +
           '<div class="io-out"><h3>פלט</h3><div data-revealed' + (visited.indexOf(k + ":prompt") === -1 ? " hidden" : "") + '><p class="io-q">דבר אחד שעובד</p><p class="big">' + rich(n.works) + "</p></div></div>" +
         "</div>" +
@@ -229,25 +212,10 @@
     html += '<section class="view" data-page="b" data-group="do" data-id="materials" data-title="חומרים ל-MVP" hidden>' +
       "<h1>שלושה פרומפטים בונים את הגרסה הראשונה של הכלי.</h1>" +
       '<p class="what">אחד לכל שלב. <mark>כל פרומפט נבדק על פרויקט הדוגמה לפני שממשיכים.</mark></p>' +
-      MVP.map(function (m, i) { return '<div class="prompt" data-label="' + (i + 1) + ". " + esc(m.t) + '"><pre>' + esc(m.x) + "</pre></div>"; }).join("") +
+      MVP.map(function (m, i) { return '<div class="prompt" data-where="html" data-label="' + (i + 1) + ". " + esc(m.t) + '"><pre>' + esc(m.x) + "</pre></div>"; }).join("") +
       '<div class="warn">במסמך המקור הופיעו רק הכותרות של שלושת הפרומפטים. הנוסח כאן הוא הצעה. הוא הורץ כלשונו ב-25.12.2026, והתוצאה מוצגת <a href="built/studio.html" target="_blank" rel="noopener">כאן</a>, כמו שיצאה.</div>' +
       "</section>";
     $("#viewsB").innerHTML = html;
-  }
-  function buildIntros() {
-    ["a", "b", "c"].forEach(function (p) {
-      ["learn", "understand", "do"].forEach(function (g) {
-        var items = $$('.view[data-page="' + p + '"][data-group="' + g + '"]');
-        if (!items.length) return;
-        var sec = document.createElement("section");
-        sec.className = "view intro";
-        sec.setAttribute("data-page", p); sec.setAttribute("data-group", g); sec.setAttribute("data-id", "_" + g);
-        sec.setAttribute("data-title", GROUPS[g][0]); sec.setAttribute("data-intro", "");
-        sec.innerHTML = "<h1>" + GROUPS[g][0] + ": " + esc(STAGE_INTRO[p][g].t) + '</h1><p class="what">' + rich(STAGE_INTRO[p][g].x) + '</p><ol class="chain">' +
-          items.map(function (v) { return "<li><span>תחנה</span>" + esc(v.getAttribute("data-title")) + "</li>"; }).join("") + "</ol>";
-        items[0].parentNode.insertBefore(sec, items[0]);
-      });
-    });
   }
   function barRow(n, a, b, pct, st, note, cls) {
     var w = Math.min(pct, 120) / 120 * 100;
@@ -373,7 +341,13 @@
     $("#editDone").addEventListener("click", function () { setEditing(false); });
   }
 
-  /* ---------- פרומפט: הצגה, הסתרה, העתקה ---------- */
+  /* ---------- פרומפט: גלוי, עם הוראה לאן מדביקים, הסתרה והעתקה ---------- */
+  var WHERE = {
+    chat: { tag: "Claude · שיחה", how: "מעתיקים את הפרומפט. מדביקים אותו בשיחה ב-Claude, ושולחים." },
+    html: { tag: "Claude · שיחה", how: "מעתיקים את הפרומפט. מדביקים אותו בשיחה ב-Claude, ושולחים. התוצאה היא קובץ HTML אחד." },
+    code: { tag: "Claude Code · בנייה", how: "מעתיקים את הפרומפט. מדביקים אותו ב-Claude Code, ושולחים." },
+    file: { tag: "קובץ בפרויקט", how: "מעתיקים את התבנית. שומרים אותה כקובץ בתיקיית הפרויקט, וממלאים את הפרטים." }
+  };
   function initPrompts() {
     $$(".prompt").forEach(function (box) {
       var he = box.getAttribute("data-he"), en = box.getAttribute("data-en");
@@ -384,18 +358,22 @@
         if (!box.getAttribute("data-label")) box.setAttribute("data-label", "הפרומפט שבונה את הצעד");
       }
       if (!pre) { pre = document.createElement("pre"); pre.textContent = PROMPTS[he] || ""; }
-      var open = box.hasAttribute("data-open");
-      pre.hidden = !open;
+      var w = WHERE[box.getAttribute("data-where") || (bid ? "code" : "chat")];
+      pre.hidden = false;
       pre.setAttribute("dir", "rtl");
       var bar = document.createElement("div");
       bar.className = "prompt-bar";
       bar.innerHTML = '<span class="lbl">' + esc(box.getAttribute("data-label") || "פרומפט") + "</span>" +
         '<span class="toast" aria-live="polite"></span>' +
-        '<button class="lnk" type="button" data-act="toggle">' + (open ? "הסתר" : "הצג") + "</button>" +
+        '<button class="lnk" type="button" data-act="toggle">הסתר</button>' +
         '<button class="lnk" type="button" data-act="he">העתק</button>' +
         (en ? '<button class="lnk" type="button" data-act="en">העתק באנגלית</button>' : "");
+      var how = document.createElement("p");
+      how.className = "prompt-how";
+      how.innerHTML = '<span class="ptag">' + w.tag + "</span><span>" + lines(esc(w.how)) + "</span>";
       box.innerHTML = "";
       box.appendChild(bar);
+      box.appendChild(how);
       box.appendChild(pre);
       bar.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
@@ -407,50 +385,86 @@
     });
   }
 
-  /* ---------- ניווט: שלושה דפים, סרגל שלבים, הקודם והבא ---------- */
+  /* ---------- ניווט: סרגל צד אחד (דף, תחנה, צעד), הקודם והבא ---------- */
   var views = [], current = null;
   var done = load("done", []);
 
   function collectViews() {
     views = $$(".view").map(function (el) {
-      return { el: el, page: el.getAttribute("data-page"), group: el.getAttribute("data-group"), id: el.getAttribute("data-id"), title: el.getAttribute("data-title"), intro: el.hasAttribute("data-intro") };
+      return { el: el, page: el.getAttribute("data-page"), group: el.getAttribute("data-group"), id: el.getAttribute("data-id"), title: el.getAttribute("data-title") };
     });
   }
   function key(v) { return v.page + "/" + v.id; }
   function pageViews(p) { return views.filter(function (v) { return v.page === p; }); }
   function find(p, id) { return views.filter(function (v) { return v.page === p && v.id === id; })[0]; }
+  function isFlow(v) { return !!v && v.el.classList.contains("flow"); }
 
-  var openGroup = null;
-  function stations() { return views.filter(function (v) { return v.group !== "open" && !v.intro; }); }
+  function stations() { return views.filter(function (v) { return v.group !== "open"; }); }
+  function pageStations(p) { return stations().filter(function (v) { return v.page === p; }); }
+  /* רמה 1: הדפים. רמה 2: התחנות של הדף הפתוח, ממוספרות. רמה 3: הצעדים של התחנה הפתוחה. */
   function buildRail(page) {
-    var list = pageViews(page), html = "";
-    ["learn", "understand", "do"].forEach(function (g, n) {
-      var items = list.filter(function (v) { return v.group === g && !v.intro; });
-      if (!items.length) return;
-      var open = openGroup === g;
-      html += '<div class="rail-group' + (open ? " open" : "") + '">' +
-        '<button class="rail-head" type="button" data-group="' + g + '" aria-expanded="' + open + '"><b>' + GROUPS[g][0] + "</b><span>" + (n + 1) + " · " + GROUPS[g][1] + "</span><i>" + items.length + "</i></button>" +
-        '<div class="rail-items"' + (open ? "" : " hidden") + ">" + items.map(function (v) {
-          return '<a href="#' + key(v) + '" data-key="' + key(v) + '"><i class="tick"></i><span>' + esc(v.title) + "</span></a>";
-        }).join("") + "</div></div>";
-    });
-    $("#rail").innerHTML = html;
+    var rail = $("#rail"), act = document.activeElement, back = null;
+    if (act && rail.contains(act)) back = act.hasAttribute("data-go") ? '[data-go="' + act.getAttribute("data-go") + '"]' : (act.getAttribute("href") ? 'a[href="' + act.getAttribute("href") + '"]' : null);
+    var html = '<ol class="rail-pages">' + RAIL_PAGES.map(function (p) {
+      var on = p[0] === page;
+      var h = '<li><a class="rail-page' + (on ? " on" : "") + '" href="#' + p[0] + '"' + (on ? ' aria-current="true"' : "") + "><b><span>" + p[1] + "</span></b>" + (p[2] ? "<small>" + esc(p[2]) + "</small>" : "") + "</a>";
+      if (!on) return h + "</li>";
+      var cover = pageViews(page)[0];
+      h += '<ol class="rail-st"><li><a href="#' + key(cover) + '" data-key="' + key(cover) + '"><span class="n"></span><span class="t">' + esc(cover.title) + "</span></a></li>" +
+        pageStations(page).map(function (v, i) {
+          var s = '<li><a href="#' + key(v) + '" data-key="' + key(v) + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(v.title) + "</span></a>";
+          if (v === current && isFlow(v)) {
+            var steps = flowSteps(v), pos = flowPos[key(v)] || 0;
+            s += '<ol class="rail-steps" aria-label="צעדי התחנה">' + steps.map(function (st, j) {
+              return '<li><button type="button" class="' + (j === pos ? "on" : "") + (isDone(v, st) ? " done" : "") + '" data-go="' + j + '"' + (j === pos ? ' aria-current="step"' : "") + (unlocked(v, steps, j) ? "" : " disabled") + '><span class="n">' + (i + 1) + "." + (j + 1) + '</span><span class="t">' + esc(st.getAttribute("data-label")) + "</span></button></li>";
+            }).join("") + "</ol>";
+          }
+          return s + "</li>";
+        }).join("") + "</ol>";
+      return h + "</li>";
+    }).join("") + "</ol>";
+    rail.innerHTML = html;
+    if (back) { var f = $(back, rail); if (f && !f.disabled) f.focus(); }
   }
   function paintRail() {
-    $$("#rail a").forEach(function (a) {
+    $$("#rail a[data-key]").forEach(function (a) {
       var k = a.getAttribute("data-key");
       a.classList.toggle("on", !!current && key(current) === k);
       a.classList.toggle("done", done.indexOf(k) !== -1);
       if (current && key(current) === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    var act = $("#rail a.on");
-    if (act && window.matchMedia("(max-width: 900px)").matches) { var rl = $("#rail"); rl.scrollLeft = act.offsetLeft - rl.clientWidth / 2 + act.offsetWidth / 2; }
     var isDone = current && done.indexOf(key(current)) !== -1;
     var mark = $("#mark");
-    mark.textContent = isDone ? "נלמד. בטל" : "סמן כנלמד";
+    mark.textContent = isDone ? "בוצע. בטל" : "סמן כבוצע";
     mark.classList.toggle("on", !!isDone);
-    mark.hidden = !current || current.group === "open" || current.intro || current.el.classList.contains("flow");
-    $("#progress").textContent = done.length + " מתוך " + stations().length + " נלמדו";
+    mark.hidden = !current || current.group === "open" || isFlow(current);
+    $("#progress").textContent = done.length + " מתוך " + stations().length + " בוצעו";
+  }
+  /* המיקום: בסרגל העליון דף ותחנה, ומעל התוכן תחנה וצעד */
+  function paintWhere() {
+    var v = current; if (!v) return;
+    var st = pageStations(v.page), n = st.indexOf(v), page = PAGES[v.page].split(":")[0];
+    $("#where").textContent = v.page === "home" ? "" : page + " · " + (n === -1 ? v.title : (n + 1) + ". " + v.title);
+    var k = PAGES[v.page] + (n === -1 ? "" : " · תחנה " + (n + 1) + " מתוך " + st.length);
+    if (isFlow(v)) { var steps = flowSteps(v); k += " · צעד " + ((flowPos[key(v)] || 0) + 1) + " מתוך " + steps.length; }
+    $("#kicker").textContent = k;
+  }
+  function closeRail() {
+    document.body.classList.remove("rail-open");
+    var b = $("#railBtn"); if (b) b.setAttribute("aria-expanded", "false");
+  }
+  function wireRail() {
+    var b = $("#railBtn");
+    b.addEventListener("click", function () {
+      var open = document.body.classList.toggle("rail-open");
+      b.setAttribute("aria-expanded", String(open));
+    });
+    $("#rail").addEventListener("click", function (e) {
+      var t = e.target.closest("a, button"); if (!t || t.disabled) return;
+      if (document.body.classList.contains("rail-open")) window.scrollTo(0, 0);
+      closeRail();
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeRail(); });
   }
 
   function show(v) {
@@ -458,21 +472,10 @@
     current = v;
     document.body.setAttribute("data-page", v.page);
     views.forEach(function (x) { x.el.hidden = x !== v; });
-    openGroup = v.group === "open" ? (pageChanged ? null : openGroup) : v.group;
-    buildRail(v.page);
-    $$(".tabs a").forEach(function (a) {
-      var on = a.getAttribute("data-tab") === v.page;
-      a.classList.toggle("on", on);
-      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    });
     var list = pageViews(v.page), i = list.indexOf(v);
-    var st = stations().filter(function (x) { return x.page === v.page; });
-    $("#kicker").textContent = PAGES[v.page] + (v.group === "open" ? "" : " · " + GROUPS[v.group][0] + " · " + GROUPS[v.group][1]);
-    $("#where").textContent = v.group === "open" || v.intro ? "" : (st.indexOf(v) + 1) + " מתוך " + st.length;
     $("#prev").disabled = i === 0;
     $("#next").disabled = i === list.length - 1;
-    paintRail();
-    paintCover();
+    closeRail();
     $("#pane").scrollTop = 0;
     if (pageChanged) window.scrollTo(0, 0);
     document.title = (v.page === "home" ? "" : v.title + " · ") + "בינה מלאכותית לאדריכלים";
@@ -485,6 +488,13 @@
   function route() {
     var h = decodeURIComponent((location.hash || "").slice(1)).split("/");
     var page = PAGES[h[0]] ? h[0] : "home";
+    /* כתובת ישנה של דף שלב: עוברת לתחנה הראשונה שלו */
+    var old = /^_(learn|understand|do)$/.exec(h[1] || "");
+    if (old) {
+      var first = views.filter(function (v) { return v.page === page && v.group === old[1]; })[0] || pageViews(page)[0];
+      history.replaceState(null, "", "#" + key(first));
+      show(first); return;
+    }
     show((h[1] && find(page, h[1])) || pageViews(page)[0]);
   }
   function step(d) {
@@ -492,27 +502,14 @@
     if (list[i]) location.hash = key(list[i]);
   }
 
-  /* דף הפתיחה של כל דף: שלושה שלבים, והתחנות נפתחות רק בלחיצה */
+  /* דף הפתיחה של כל דף: רשימה ממוספרת של התחנות, לפי הסדר */
   function buildCovers() {
-    $$("[data-stages]").forEach(function (box) {
-      var page = box.getAttribute("data-stages");
-      box.innerHTML = ["learn", "understand", "do"].map(function (g, n) {
-        var items = views.filter(function (v) { return v.page === page && v.group === g; });
-        return '<div class="stage3" data-g="' + g + '"><button class="btn" type="button" data-group="' + g + '" aria-expanded="false"><span>' + (n + 1) + " · " + GROUPS[g][1] + "</span><b>" + GROUPS[g][0] + "</b><i>" + items.length + (items.length === 1 ? " תחנה" : " תחנות") + "</i></button>" +
-          '<div class="stage3-items" hidden>' + items.map(function (v) { return '<a class="btn" href="#' + key(v) + '">' + esc(v.title) + "</a>"; }).join("") + "</div></div>";
-      }).join("");
+    $$("[data-stations]").forEach(function (box) {
+      var page = box.getAttribute("data-stations");
+      box.innerHTML = '<h3>התחנות, לפי הסדר</h3><ol class="st-list">' + pageStations(page).map(function (v, i) {
+        return '<li><a class="btn" href="#' + key(v) + '"><span>' + (i + 1) + "</span>" + esc(v.title) + "</a></li>";
+      }).join("") + "</ol>";
     });
-  }
-  function paintCover() {
-    $$(".stage3").forEach(function (s) {
-      var open = s.getAttribute("data-g") === openGroup;
-      $(".stage3-items", s).hidden = !open;
-      var b = $("button", s); b.classList.toggle("on", open); b.setAttribute("aria-expanded", String(open));
-    });
-  }
-  function toggleGroup(g) {
-    openGroup = openGroup === g ? null : g;
-    buildRail(current.page); paintRail(); paintCover();
   }
 
   /* תצוגה בשלבים: רואים כותרות, והפירוט נפתח בלחיצה */
@@ -561,8 +558,8 @@
       var k = el.getAttribute("data-seen"); if (!k) return;
       el.classList.add("seen");
       if (seen.indexOf(k) === -1) { seen.push(k); save("seen", seen); }
-      /* כשכל הרשומות בתחנה נפתחו, התחנה מסומנת כנלמדה */
-      if (!current || current.group === "open" || current.intro || current.el.classList.contains("flow")) return;
+      /* כשכל הרשומות בתחנה נפתחו, התחנה מסומנת כבוצעה */
+      if (!current || current.group === "open" || isFlow(current)) return;
       var all = $$("[data-seen]", current.el);
       if (all.length && all.every(function (x) { return x.classList.contains("seen"); }) && done.indexOf(key(current)) === -1) {
         done.push(key(current)); save("done", done); paintRail();
@@ -1270,16 +1267,14 @@
   }
   function renderFlow() {
     var v = current;
-    if (!v || !v.el.classList.contains("flow")) { mountVP(); return; }
+    if (!v) return;
+    if (!isFlow(v)) { buildRail(v.page); paintRail(); paintWhere(); mountVP(); return; }
     var steps = flowSteps(v), k = key(v), pos = Math.min(flowPos[k] || 0, steps.length - 1);
     while (pos > 0 && !unlocked(v, steps, pos)) pos--;
     flowPos[k] = pos;
-    var bar = $(":scope > .flow-bar", v.el);
-    if (!bar) { bar = document.createElement("nav"); bar.className = "flow-bar"; bar.setAttribute("aria-label", "צעדי התחנה"); v.el.insertBefore(bar, steps[0]); }
-    bar.innerHTML = steps.map(function (st, i) {
-      var d = isDone(v, st), io = st.classList.contains("io");
-      return '<button class="btn' + (i === pos ? " on" : "") + (d ? " done" : "") + '" type="button" data-go="' + i + '"' + (unlocked(v, steps, i) ? "" : " disabled") + "><span>" + (i + 1) + "</span>" + esc(st.getAttribute("data-label")) + (io ? "<em>כלי</em>" : "") + "</button>";
-    }).join("");
+    if (steps.every(function (st) { return isDone(v, st); }) && done.indexOf(k) === -1) { done.push(k); save("done", done); }
+    /* הצעדים של התחנה יושבים בסרגל הצד, ברמה 3 */
+    buildRail(v.page); paintRail(); paintWhere();
     steps.forEach(function (st, i) { st.hidden = i !== pos; });
     var foot = $(":scope > .flow-foot", v.el);
     if (!foot) { foot = document.createElement("div"); foot.className = "flow-foot"; v.el.appendChild(foot); }
@@ -1290,7 +1285,6 @@
       (!needOk ? '<span class="need">' + need.text + ' <a href="' + need.to + '">לתחנה</a></span>' : "<span></span>") +
       (last ? (nextView ? '<a class="btn dark' + (canNext ? "" : " off") + '" href="#' + key(nextView) + '">הלאה: ' + esc(nextView.title) + "</a>" : "<span></span>")
         : '<button class="btn dark" type="button" data-next' + (canNext ? "" : " disabled") + ">המשך: " + esc(steps[pos + 1].getAttribute("data-label")) + "</button>");
-    if (steps.every(function (st) { return isDone(v, st); }) && done.indexOf(k) === -1) { done.push(k); save("done", done); paintRail(); }
     mountVP();
     if (v.page === "a" && window.update3D) window.update3D();
     if (EXT[v.page] && EXT[v.page].render) EXT[v.page].render(v, cur, pos);
@@ -1664,7 +1658,7 @@
           if (!window.confirm("למחוק את כל העריכות ולחזור לטקסטים המקוריים?")) return;
           edits = { lists: {}, texts: {} }; save("edits", edits); location.reload();
         } },
-        { label: "איפוס סימוני נלמד", onSelect: function () { done = []; seen = []; save("done", done); save("seen", seen); location.reload(); } },
+        { label: "איפוס סימוני הביצוע", onSelect: function () { done = []; seen = []; save("done", done); save("seen", seen); location.reload(); } },
         { label: "התחלת מפגש ב מחדש", onSelect: function () {
           A = freshA(); save(aKey(), A);
           visited = visited.filter(function (k) { return k.indexOf("a/") !== 0; }); save("flowv", visited); location.reload();
@@ -1730,7 +1724,6 @@
     buildB();
     $("#buildList").innerHTML = BUILD.map(function (b, i) { return '<div class="prompt" data-build="' + b.id + '" data-label="' + (i + 1) + ". " + esc(b.t) + '"></div>'; }).join("");
     renderVerify();
-    buildIntros();
     buildApps();
     initPrompts();
     initSubtabs();
@@ -1743,15 +1736,11 @@
     stagify();
     applyTexts();
     wireEditing();
-    document.addEventListener("click", function (e) {
-      var g = e.target.closest("button[data-group]"); if (!g) return;
-      var gid = g.getAttribute("data-group"), intro = find(current.page, "_" + gid);
-      if (intro && current !== intro) location.hash = key(intro); else toggleGroup(gid);
-    });
     wireA();
     wireLive();
     applyMode(); renderModeBar(); renderLive();
     wireFlow();
+    wireRail();
     wireMenu();
     $("#storyReplay").addEventListener("click", story);
     $("#prev").addEventListener("click", function () { step(-1); });
