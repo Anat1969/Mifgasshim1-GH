@@ -38,6 +38,14 @@
   .ex-gal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
   .ex-gal figure.built { margin: 0; }
   @media (max-width: 700px) { .ex-gal { grid-template-columns: 1fr; } }
+  #setBtn { position: fixed; left: 0; top: 40%; z-index: 5; writing-mode: vertical-rl; padding: 14px 9px; background: var(--nav); color: #fff; font-weight: 500; }
+  #set { position: fixed; top: 0; bottom: 0; left: 0; width: min(520px, 100vw); background: #fff; box-shadow: 0 0 24px rgba(0,0,0,.35); padding: 22px 20px 40px; overflow: auto; z-index: 6; }
+  #set h2 { margin-top: 20px; }
+  #set h2:first-of-type { margin-top: 8px; }
+  #set ol { padding-inline-start: 22px; margin: 8px 0; }
+  #set li { margin: 5px 0; }
+  #set .x { float: inline-end; }
+  @media print { #setBtn { display: none; } #set { position: static; width: auto; box-shadow: none; display: block !important; } }
   .note { font-size: 14px; color: #555; background: #faf6e6; padding: 10px 14px; margin-top: 30px; }
   @media print { .acts, .p-h .btn { display: none; } .p { break-inside: avoid; } }
   @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
@@ -45,6 +53,60 @@
 </head>
 <body>
 <main id="m"></main>
+<button class="btn" type="button" id="setBtn" aria-expanded="false" aria-controls="set">הגדרות האפיון</button>
+<aside id="set" hidden aria-label="הגדרות האפיון">
+  <button class="btn x" type="button" id="setX">סגירה</button>
+  <p class="kick">מה שלא כותבים בכל פרומפט</p>
+  <h2>מה אלה הגדרות אפיון</h2>
+  <ol>
+    <li><b>פרומפט</b> אומר מה לבנות עכשיו. <b>הגדרות אפיון</b> אומרות איך בונים תמיד.</li>
+    <li>הן כתובות פעם אחת, והבינה קוראת אותן לפני כל שיחה.</li>
+    <li>ב-Claude הן יושבות בהגדרות האישיות, או בהוראות של הפרויקט.</li>
+    <li>ב-Claude Code הן יושבות בקובץ טקסט בתיקייה, בשם CLAUDE.md.</li>
+  </ol>
+  <h2>אצל ענת</h2>
+  <ol>
+    <li>כללי השפה, העיצוב והבדיקה שלה הם חלק מההגדרות ומקובץ MD פרטי.</li>
+    <li>לכן הפרומפטים שלה יכולים להיות קצרים: היא כותבת רק מה חדש.</li>
+    <li>למי שאין הגדרות כאלה, אותם כללים צריכים להופיע בפרומפט עצמו.</li>
+  </ol>
+  <h2>ומה קרה בהרצה שלנו</h2>
+  <ol>
+    <li>הסוכן שבנה את הכלי לא קיבל שום הגדרות.</li>
+    <li>לכן פרומפטי הבנייה שכאן מלאים: השפה, הקובץ האחד, השמירה בדפדפן, העיצוב והבדיקה כתובים בתוכם.</li>
+    <li>מי שמעתיק אותם כלשונם לא צריך הגדרות כדי לקבל את אותו כלי.</li>
+  </ol>
+  <h2>דוגמה למבנה</h2>
+  <p class="op">הדוגמה מרכזת את הכללים שכתובים בפרומפטי הבנייה. מדביקים אותה בהוראות של הפרויקט, או שומרים אותה כקובץ CLAUDE.md.</p>
+  <p class="acts"><button class="btn" type="button" id="setCopy">העתקת הדוגמה</button></p>
+  <pre id="setEx"># הגדרות אפיון: כלים למשרד
+
+## מי אני
+אני מנהלת משרד אדריכלות, בלי רקע בתכנות.
+
+## שפה
+עברית, מימין לשמאל.
+משפטים קצרים, ובלי מונח מקצועי בלי הסבר.
+
+## עיצוב
+לבן, אפור ושחור. צבע רק לרמזור: ירוק, צהוב, אדום.
+בלי אייקונים.
+המסכים נוחים גם בטלפון.
+
+## איך בונים
+קובץ HTML אחד שעומד בפני עצמו, בלי שרת ובלי התקנות.
+הנתונים נשמרים בדפדפן.
+תמיד יש פרויקט לדוגמה, וכפתור "טעינת הדוגמה מחדש".
+
+## איך בודקים
+בסוף כל שינוי: עבור על כל כפתור ומסך, ותקן מה שלא עובד.
+כתוב לי מה בנית, ומה לא בדקת.
+
+## איך מוסרים
+תן לי את הקובץ להורדה.
+הסבר בשלוש שורות איך פותחים אותו במחשב.</pre>
+  <p class="note">עם הגדרות כאלה אפשר לקצר את הפרומפטים. הגרסה המקוצרת לא הורצה, ולכן הפרומפטים שכאן נשארים מלאים.</p>
+</aside>
 <script src="assets/prompts-a.js"></script>
 <script src="assets/prompts-b.js"></script>
 <script src="assets/talk-a.js"></script>
@@ -60,11 +122,11 @@
         ["ב-Claude: פותחים פרויקט בשם \"ניהול הסטודיו\"", [["הוראות הפרויקט", "Claude · הוראות הפרויקט", T.project]]],
         ["ב-Claude, בשיחה בתוך הפרויקט: חושבים", T.think.map(function (t) { return [t.t, "Claude · שיחת חשיבה", t.p]; })],
         ["ב-Claude, בשיחה חדשה באותו פרויקט: בונים", (window.MVP_PROMPTS || []).map(function (m, i) { return [m.t, "Claude · שיחת בנייה", m.x, (T.build[i] || {}).img]; })]],
-      note: "שלושת פרומפטי הבנייה הורצו כלשונם, אחד אחרי השני, והכלי שיצא מהם מוצג בכפתור שלמעלה. נוסח הוראות הפרויקט הוא הצעה שלא נבדקה בהרצה." },
+      note: "ההוכחה: פרומפטים 5, 6 ו-7 הורצו כלשונם, אחד אחרי השני, אצל סוכן שלא קיבל שום דבר אחר: לא הגדרות, לא קבצים, ולא את האפליקציה הזו. הקובץ שיצא הוא הכלי שנפתח בכפתור שלמעלה. פרומפטים 1 עד 4 הם הגדרות וחשיבה: הם עוזרים להחליט מה לבנות, והכלי נבנה גם בלעדיהם." },
     b: { name: "תרגיל ב", title: "מבחן התב\"ע", prod: "built/index.html", back: "index.html#a",
       lead: "שישה פרומפטים, לפי הסדר. מעתיקים אחד, מדביקים ב-Claude Code, שולחים, ובודקים. רק אז עוברים לבא.",
       groups: [["ב-Claude Code: בונים", (window.BUILD_PROMPTS || []).map(function (m, i) { return [m.t, "Claude Code · בנייה", m.x, "assets/nb/out-" + (i + 1) + ".jpg"]; })]],
-      note: "ששת הפרומפטים הורצו כלשונם, אחד אחרי השני, והאפליקציה שיצאה מהם מוצגת בכפתור שלמעלה." }
+      note: "ההוכחה: ששת הפרומפטים הורצו כלשונם, אחד אחרי השני, אצל סוכן שלא קיבל שום דבר אחר: לא הגדרות, לא קבצים, ולא את האפליקציה הזו. מה שיצא הוא האפליקציה שנפתחת בכפתור שלמעלה." }
   }, S = SETS[id], E = (window.EX || {})[id], all = [], n = 0;
   var h = '<p class="kick">' + S.name + ' · כל הפרומפטים ברצף</p><h1>' + esc(S.title) + '</h1><p class="lead">' + esc(S.lead) + "</p>" +
     '<p class="acts"><a class="btn go" href="' + S.prod + '" target="_blank" rel="noopener">פתיחת הממשק שנבנה מהפרומפטים האלה</a><button class="btn" type="button" id="dl">הורדה כקובץ</button><button class="btn" type="button" onclick="print()">הדפסה</button><a class="btn" href="' + S.back + '">חזרה לתרגיל</a></p>' +
@@ -85,6 +147,16 @@
     function old() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (x) { b.textContent = "ההעתקה נחסמה"; } ta.remove(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
   });
+  var sb = document.getElementById("setBtn"), sp = document.getElementById("set");
+  function setOpen(o) { sp.hidden = !o; sb.setAttribute("aria-expanded", String(o)); }
+  sb.addEventListener("click", function () { setOpen(sp.hidden); });
+  document.getElementById("setX").addEventListener("click", function () { setOpen(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+  if (location.hash === "#hagdarot") setOpen(true);
+  document.getElementById("setCopy").addEventListener("click", function () { var b = this, t = document.getElementById("setEx").textContent;
+    function ok() { b.textContent = "הועתק"; setTimeout(function () { b.textContent = "העתקת הדוגמה"; }, 1500); }
+    function old() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (x) {} ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old(); });
   document.getElementById("dl").addEventListener("click", function () {
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + S.name + ": " + S.title + "\nכל הפרומפטים ברצף\n\n" + all.join("\n\n----------\n\n") + "\n"], { type: "text/plain;charset=utf-8" }));
     a.download = "prompts-" + id + ".txt"; document.body.appendChild(a); a.click(); a.remove();
