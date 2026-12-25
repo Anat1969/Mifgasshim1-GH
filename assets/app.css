@@ -926,3 +926,4 @@ figure.built a { display: block; }
 #mark { width: auto; }
 .st-end { justify-content: flex-end; }
 @media (max-width: 900px) { .ex-see { grid-template-columns: 1fr; } }
+figure.built img { aspect-ratio: 1240 / 760; }

@@ -176,3 +176,11 @@ ol.bad li:first-child { border-top: 0; }
 @media print { .s-head { position: static; } .s-body[hidden] { display: block !important; } }
 .s-body > section { margin-top: 28px; padding-top: 4px; border: 0; }
 .s-body > .chain { margin-bottom: 6px; }
+
+/* "אם זה לא עובד" במחברת: כפתור קטן, סגור עד שלוחצים */
+.bad-h { border: 0 !important; padding: 0 !important; margin-bottom: 4px; }
+.bad-b { font: inherit; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border: 0; background: #fff; cursor: pointer; box-shadow: var(--sh, 0 1px 4px rgba(0,0,0,.28)); transition: transform .15s, box-shadow .15s; }
+.bad-b:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.bad-b[aria-expanded="true"] { box-shadow: inset 0 -3px 0 var(--bx), 0 1px 4px rgba(0,0,0,.28); }
+.bad-box { margin-top: 8px; }
+body.nb figure.built { max-width: none; }
