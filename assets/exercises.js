@@ -129,5 +129,5 @@ window.NEXT_HTML = function (esc, icon) {
 /* צילום של מה שנבנה: ממוסגר כחלון נפרד, כדי להבדיל אותו מאפליקציית הלימוד */
 window.BUILT_SHOT = function (img, href, label) {
   return '<figure class="built"><figcaption><i></i><i></i><i></i><span>' + (label || "הכלי שנבנה") + " · לא חלק מאפליקציית הלימוד</span></figcaption>" +
-    '<a href="' + (href || img) + '" target="_blank" rel="noopener"><img src="' + img + '" alt="צילום של ' + (label || "הכלי שנבנה") + '" loading="lazy"></a></figure>';
+    '<a href="' + (href || img) + '" target="_blank" rel="noopener"><img src="' + img + '" alt="צילום של ' + (label || "הכלי שנבנה") + '"></a></figure>';
 };
