@@ -1,4 +1,4 @@
-/* בינה מלאכותית לאדריכלים: ניווט, סרגל השלבים, פרומפטים, כלי המגרש ומפגש א. */
+/* בינה מלאכותית לאדריכלים: ניווט, סרגל השלבים, פרומפטים, כלי המגרש ותרגיל א. */
 (function () {
   "use strict";
 
@@ -29,7 +29,7 @@
     else fallback();
   }
 
-  /* ---------- תוכן: פרומפטים של מפגש ב ---------- */
+  /* ---------- תוכן: פרומפטים של תרגיל ב ---------- */
   var PROMPTS = {
     p1h: 'אתה מנתח תב"ע ישראלית. קלט: כל מסמכי התכנית שהועלו (הוראות, תשריט, טבלת זכויות, נספחים) ומספר המגרש או תא השטח.\n1. אתר ופענח את המגרש בטבלת הזכויות ובתשריט. אם הם לא מסכימים, עצור והצג את הסתירה.\n2. חלץ לכל מגרש: שטח מגרש; תכסית מרבית; אחוזי בנייה מרביים (ציין אם מוגדרים כשטח כולל או מפוצלים לעיקרי ושירות, לפי תקנות חישוב השטחים, התשנ"ב-1992); מספר קומות מרבי מעל ומתחת לקרקע; גובה מרבי והגדרתו; קווי בניין קדמי, צדדי ואחורי; מספר יח"ד מרבי וצפיפות; שימושים מותרים; דרישות חניה.\n3. לכל ערך החזר: ערך, יחידה, מקור (מסמך, עמוד, סעיף או תא), ורמת ודאות: מלאה, חלקית או חסרה.\n4. בצע בדיקות עקביות: רכיבי השטח מסתכמים לסה"כ; אחוזי הבנייה תואמים לשטחים; שטח השייפ תואם לשטח הטבלה בסטייה עד 0.5%.\n5. אל תנחש ערך חסר. סמן "לא נמצא" ורשום איזה מסמך לבדוק.\n6. הפלט: טבלה אחת, וממצאי עקביות בסוף.\n7. בסיום הוסף רשימה קצרה לקליטה בכלי, שורה לכל ערך, בדיוק במבנה הזה:\nשטח מגרש: [מספר] | מקור: [מסמך, עמוד, סעיף]\nתכסית מרבית: [מספר] | מקור: [...]\nאחוזי בנייה: [מספר] | מקור: [...]\nקומות מרבי: [מספר] | מקור: [...]\nגובה מרבי: [מספר] | מקור: [...]\nקו בניין קדמי: [מספר] | מקור: [...]\nקו בניין צדדי: [מספר] | מקור: [...]\nקו בניין אחורי: [מספר] | מקור: [...]\nיח"ד מרבי: [מספר] | מקור: [...]\nחניה: [הדרישה במילים] | מקור: [...]\nערך שלא נמצא: כתוב "לא נמצא".',
     p1e: 'You are an analyst of Israeli detailed plans (TABA). Input: all uploaded plan documents (ordinances, zoning map, rights table, appendices) and the plot or sub-plot number.\n1. Locate the plot in the rights table and on the map. If they disagree, stop and show the conflict.\n2. Extract and decode, for this plot: plot area; maximum coverage; maximum building rights (state whether expressed as total area or split into main and service areas under the 1992 area-calculation regulations); maximum floors above and below ground; maximum height and its definition; front, side and rear setbacks; maximum dwelling units and density; permitted uses; parking requirements.\n3. For each value return: value, unit, source (document, page, section or table cell), and confidence (full, partial or missing).\n4. Run consistency checks: components sum to the total; percentages match the areas; plot shape area matches the table area within 0.5%.\n5. Never guess a missing value. Mark it "not found" and name the document to check.\n6. Output one table, followed by the consistency findings.\n7. Finally, add a short list for import into the tool, one line per value, using exactly these Hebrew labels and this structure:\nשטח מגרש: [number] | מקור: [document, page, section]\nתכסית מרבית: [number] | מקור: [...]\nאחוזי בנייה: [number] | מקור: [...]\nקומות מרבי: [number] | מקור: [...]\nגובה מרבי: [number] | מקור: [...]\nקו בניין קדמי: [number] | מקור: [...]\nקו בניין צדדי: [number] | מקור: [...]\nקו בניין אחורי: [number] | מקור: [...]\nיח"ד מרבי: [number] | מקור: [...]\nחניה: [the requirement in words] | מקור: [...]\nFor a value that was not found write: לא נמצא.',
@@ -41,7 +41,7 @@
     p4e: "Synthesize a comparison report for the alternatives. Structure: 1. Conclusion: the recommended alternative in three sentences. 2. Comparison table: parameter, A, B, C, status. 3. Advantages and disadvantages per alternative. 4. Recommendation and the assumptions behind it; expose every assumption not taken from a document. 5. Source for every number. Write plainly, with no preamble. Do not present a conclusion without naming the data it rests on."
   };
 
-  /* ---------- תוכן: מפגש א ---------- */
+  /* ---------- תוכן: תרגיל א ---------- */
   var NODES = [
     { id: "n1", g: "learn", t: "מה הכלי מחזיק", lead: "חמש ישויות ושדות החובה של כל אחת: פרויקט, איש מקצוע, עלות, שלב ביצוע ותקציב.",
       works: "רשומת פרויקט אחת עם שם, מזמין, סטטוס ותקציב.",
@@ -59,7 +59,7 @@
       works: "ניצול תקציב מעל 80 אחוז לפני סיום שלב מסומן צהוב.",
       ask: "מאיזה סף סטיית תקציב דורשת החלטה של מנהל המשרד ולא רק הערה?",
       prompt: "הצע שלושה ספי סטייה לתקציב ולוח זמנים של פרויקט במשרד אדריכלות (ירוק, צהוב, אדום). לכל סף פעולה מומלצת אחת." },
-    { id: "n5", g: "do", t: "בניית הכלי", lead: "להזין פרויקט אחד במלואו: שלבים, אנשי מקצוע, עלויות ותקציב המשרד. אפשר פרויקט משלך או פרויקט הדוגמה שמשמאל.",
+    { id: "n5", g: "do", t: "בניית הכלי", lead: "להזין פרויקט אחד במלואו: שלבים, אנשי מקצוע, עלויות ותקציב המשרד. אפשר פרויקט משלך, או פרויקט הדוגמה שבצעד \"דוגמה\".",
       works: "הפרויקט מוזן, והמספרים מתיישבים עם הכסף בפועל.",
       ask: "אילו שלושה נתונים חסרים לי כדי לסגור את התקציב של הפרויקט הזה?",
       prompt: "בנה טבלה אחת לפרויקט שלי עם העמודות: שלב, איש מקצוע, תקציב מתוכנן, עלות בפועל, סטטוס. אחרי שאמלא, סכם לי את הסטייה הכוללת." },
@@ -122,7 +122,7 @@
     choose: [
       { x: "**שאלה או החלטה:** ==צ'אט.==", ex: "\"איזה מבנה נתונים מתאים למעקב היתרים?\"" },
       { x: "**מסמך שחוזר לאורך זמן:** ==קוורק.==", ex: "פרוגרמה שמתעדכנת מפגישה לפגישה." },
-      { x: "**אפליקציה שתיבנה, תיבדק ותיפרס:** ==Claude Code==, עם GitHub, Vercel ו-Supabase.", ex: "כלי מיפוי הזכויות של מפגש ב." },
+      { x: "**אפליקציה שתיבנה, תיבדק ותיפרס:** ==Claude Code==, עם GitHub, Vercel ו-Supabase.", ex: "כלי מיפוי הזכויות של תרגיל ב." },
       { x: "**אב טיפוס מהיר לפני בנייה אמיתית:** ==Lovable.==", ex: "מסך אחד להדגמה ללקוח." },
       { x: "**תוצר שמודפס או מופץ:** ==Canva.==", ex: "פלייר לערב תושבים." }
     ],
@@ -172,9 +172,9 @@
     photo: "assets/anat.png",
     post: "רומא, מילאנו, וונציה. אשדוד.\n\nקולנוע, הדרכת טיולים... תמיד לספר את הסיפור. ואני, מתלבטת אם זה תפקיד או הרגל.\n\nעכשיו כלים. לא עוד תוכנית."
   };
-  var PAGES = { home: "בית", guide: "כללי", a: 'מפגש ב: מבחן התב"ע', b: "מפגש א: ניהול הסטודיו", c: "מפגש ג: מהחלופה למודל עבודה" };
+  var PAGES = { home: "בית", guide: "כללי", a: 'תרגיל ב: מבחן התב"ע', b: "תרגיל א: ניהול הסטודיו", c: "תרגיל ג: מהחלופה למודל עבודה" };
   /* הסדר בסרגל הצד: רמה 1 היא הדפים */
-  var RAIL_PAGES = [["guide", "כללי", ""], ["b", "מפגש א", "ניהול הסטודיו"], ["a", "מפגש ב", 'מבחן התב"ע'], ["c", "מפגש ג", "מהחלופה למודל עבודה"]];
+  var RAIL_PAGES = [["guide", "כללי", ""], ["b", "תרגיל א", "ניהול הסטודיו"], ["a", "תרגיל ב", 'מבחן התב"ע'], ["c", "תרגיל ג", "מהחלופה למודל עבודה"]];
 
   /* ---------- בניית הדפים שנגזרים מנתונים ---------- */
   function barsHTML() {
@@ -209,7 +209,7 @@
           '<div class="io-out"><h3>פלט</h3><div data-revealed' + (visited.indexOf(k + ":example") === -1 ? " hidden" : "") + ">" + barsHTML() + "</div></div></div>" : "") +
         "</section>";
     }).join("");
-    html += '<section class="view" data-page="b" data-group="do" data-id="materials" data-title="חומרים ל-MVP" hidden>' +
+    html += '<section class="view" data-page="b" data-group="do" data-id="materials" data-title="פרומפטים לגרסה ראשונה" hidden>' +
       "<h1>שלושה פרומפטים בונים את הגרסה הראשונה של הכלי.</h1>" +
       '<p class="what">אחד לכל שלב. <mark>כל פרומפט נבדק על פרויקט הדוגמה לפני שממשיכים.</mark></p>' +
       MVP.map(function (m, i) { return '<div class="prompt" data-where="html" data-label="' + (i + 1) + ". " + esc(m.t) + '"><pre>' + esc(m.x) + "</pre></div>"; }).join("") +
@@ -282,7 +282,7 @@
         var body = rich(it.x) + (it.ex ? '<span class="ex"><i>דוגמה</i>' + rich(it.ex) + "</span>" : "");
         if (!meta.titles) return "<li><div class=\"line\">" + body + "</div></li>";
         var k = "l:" + id + ":" + i;
-        return '<li class="fold' + (seen.indexOf(k) !== -1 ? " seen" : "") + '" data-seen="' + k + '"><b class="fold-t" role="button" tabindex="0" aria-expanded="false">' + esc(it.t) + '</b><div class="more">' + body + "</div></li>";
+        return '<li class="fold' + (hideAll ? "" : " open") + '" data-seen="' + k + '"><b class="fold-t" role="button" tabindex="0" aria-expanded="' + String(!hideAll) + '">' + esc(it.t) + '</b><div class="more">' + body + "</div></li>";
       }).join("");
     });
   }
@@ -385,6 +385,150 @@
     });
   }
 
+  /* ---------- שאלות ותשובות (assets/qa.js), "שאלה שעולה כאן" ו"אם זה לא עובד" ----------
+     מקור אחד לשאלות: window.QA. השילוב בתהליך: ASKS, לפי דף/תחנה (ואפשר :צעד).
+     נקודות הכשל: FAILS, לפי דף/תחנה. כל שורה: [מה קרה, מה עושים, מצב]. מצב: "" תמיד,
+     "aex" ו-"alive" לדוגמה ולהדגמה החיה של תרגיל ב, "cex" ו-"clive" לתרגיל ג. */
+  var QA = window.QA || [];
+  var ASKS = {
+    "guide/tools": ["kelim"], "b/start": ["kelim"], "a/start": ["kelim"], "c/start": ["kelim"],
+    "guide/flow": ["shita"], "b/materials": ["shita"],
+    "a/plan:docs": ["yeda"], "guide/claudemd": ["yeda", "safa"], "guide/glossary": ["safa"]
+  };
+  var F_COPY = ['לחצתם "העתק", והופיע "ההעתקה נחסמה".', 'לוחצים פעם אחת בתוך הדף, ואז שוב על "העתק". אם זה עדיין נחסם: מסמנים את הטקסט בעכבר, ומעתיקים ביד.'];
+  var F_COPYB = ['לחצתם על כפתור העתקה, והופיע "ההעתקה נחסמה".', "לוחצים פעם אחת בתוך הדף, ואז שוב על הכפתור."];
+  var F_HERE = ["פתחתם את האפליקציה במחשב אחר או בדפדפן אחר, והעבודה לא שם.", "הכול נשמר רק בדפדפן הזה. ממשיכים באותו דפדפן, או מעתיקים את התוצאה לפני שעוברים."];
+  var F_3D = ["המודל התלת-ממדי לא מופיע.", "המודל נטען מהאינטרנט. בודקים את החיבור, ומרעננים את הדף."];
+  var F_LOCKC = ['כתוב "קודם מציבים את הוולום במרחב", ואי אפשר להמשיך.', 'עוברים לתחנה "הוולום במרחב", ולוחצים שם "הצבת הוולום במרחב".'];
+  var F_NEXTB = ['הצעד "שאלה לבינה" אפור, ואי אפשר ללחוץ בו.', 'צעד נפתח אחרי שמשלימים את הצעד שלפניו. בצעד "פרומפט" לוחצים "מה אמור לצאת", והצעד הבא נפתח.'];
+  var F_NEXTB2 = ['הצעד "שאלה לבינה" או הצעד "דוגמה" אפור, ואי אפשר ללחוץ בו.', 'צעד נפתח אחרי שמשלימים את הצעד שלפניו. בצעד "פרומפט" לוחצים "מה אמור לצאת". בצעד "שאלה לבינה" לוחצים "כתיבת התשובה".'];
+  var F_SENDB = ["חיכיתם לתשובה, ושום דבר לא קרה.", 'האפליקציה לא שולחת את הפרומפט לבינה. מעתיקים אותו, מדביקים בשיחה ב-Claude, ואת התשובה מדביקים בתיבה "התשובה שקיבלתי".'];
+  var F_B = [F_COPY, F_NEXTB, F_SENDB, F_HERE];
+  var FAILS = {
+    "guide/claudemd": [F_COPY,
+      ["שמרתם את התבנית, ונשארו בה סוגריים מרובעים.", "כל [סוגריים] הם מקום למלא. מחליפים אותם בפרטים של הפרויקט שלכם."],
+      ["התבנית מזכירה React, Supabase ו-Vercel, ואתם לא עובדים איתם.", "מוחקים את השורות שלא מתאימות, או כותבים את הכלים שלכם. התבנית היא נקודת פתיחה."],
+      ["לא ברור אם התבנית עובדת.", "היא נבדקה רק בתוך הדף הזה, ועוד לא הורצה על פרויקט אמיתי. מתחילים בפרויקט קטן, ובודקים שהבינה פועלת לפי הכללים."]],
+    "guide/templates": [F_COPY,
+      ["הדבקתם תבנית, ונשארו בה סוגריים מרובעים.", "כל [סוגריים] הם מקום למלא. ממלאים אותם לפני ששולחים או שומרים."],
+      ["הפרומפט למשימה מבקש לקרוא את CLAUDE.md ואת docs/SPEC.md, ואין לכם קבצים כאלה.", 'קודם יוצרים אותם: את הראשון מהתחנה "קובץ הכללים", ואת השני מתבנית האפיון שכאן.'],
+      ["לא ברור אם התבניות עובדות.", "הן נבדקו רק בתוך הדף הזה, ועוד לא הורצו על פרויקט אמיתי. מתחילים במשימה קטנה, ובודקים את התוצאה."]],
+    "a/plan": [
+      ['הכפתור "בניית מודל התכנית" אפור.', 'קודם לוחצים "טעינת תכנית לדוגמה". אפשר גם להעלות את שלושת מסמכי החובה: הוראות התכנית, תשריט וטבלת זכויות.', "aex"],
+      ['הכפתור "בניית מודל התכנית" אפור, או שהטבלה שהדבקתם לא נקלטה.', 'צריך מגרש אחד לפחות. השורה הראשונה בטבלה חייבת להיות שורת כותרות, ואחת מהן "מספר מגרש". הכפתור "העתקת תבנית" נותן כותרות מוכנות. אפשר גם ללחוץ "הוספת מגרש".', "alive"],
+      ['העליתם PDF או Excel של התב"ע, והמודל לא השתנה.', 'הקובץ נשמר ואפשר לפתוח אותו, אבל הכלי לא קורא אותו. את התב"ע קוראת הבינה: בצעד "מגרש ובניין" מעתיקים את "פרומפט לחילוץ הזכויות", ומדביקים את התשובה שלה בתיבה שמתחתיו.'],
+      ['הדבקתם את תשובת הבינה, והופיע "לא נמצאו ערכים בתשובה".', "הכלי מחפש שורה לכל ערך, בצורה הזו: שטח מגרש: 2000 | מקור: הוראות, עמוד 3. מבקשים מהבינה לסיים ברשימה כזו, כמו שכתוב בסוף הפרומפט."],
+      ["ליד ערך בטבלה 5 יש נקודה צהובה או אדומה.", 'צהוב: יש ערך, ואין לו מקור. כותבים בעמודה "מקור" מאיפה הוא לקוח. אדום: הערך חסר, ומשלימים אותו מהתב"ע.']],
+    "a/alts": [
+      ['כתוב "קודם בוחרים מגרש ובונים את הבניין לפי טבלה 5", ואי אפשר להמשיך.', 'חוזרים לתחנה "מהתב"ע למגרש". בונים שם את מודל התכנית, ובוחרים מגרש.'],
+      ['העליתם קובץ של מקור דרישות, וכתוב "נשמר, לא נקרא אוטומטית".', 'בדוגמה הדרישות הן דרישות דמו. לוחצים "חיבור" ליד המקור, והן נכנסות לבדיקה.', "aex"],
+      ["העליתם קובץ של מקור דרישות, והערכים לא נכנסו.", 'הכלי קורא רק קובץ טקסט, ומחפש בו ארבעה ביטויים: שטח פתוח, חזית, חניה, גובה קומה. בכל מקרה אחר מקלידים את הערכים בשדות "ערכי הדרישות שלך", ולוחצים "חיבור".', "alive"],
+      ["כתבתם את דרישות היזם במילים, והיעד לא השתנה.", 'הכלי מזהה רק מספר שצמוד למילה, כמו "36 דירות" או "100 מ"ר", ורק אחרי לחיצה על "איסוף הדרישות". אפשר גם להקליד את היעד בשדות שמתחת.'],
+      ['הכפתור "הקלטה" לא מופיע.', "הדפדפן הזה לא תומך בזיהוי דיבור. כותבים את הדרישות בתיבת הטקסט."]],
+    "a/decide": [
+      ['כתוב "קודם יוצרים את שלוש החלופות", ואי אפשר להמשיך.', 'חוזרים לתחנה "דרישות וחלופות", ולוחצים שם "יצירת שלוש חלופות".'],
+      ['כתוב "אין חלופה שעומדת בכל הדרישות".', 'חלופה אדומה לא יכולה להיבחר. חוזרים לתחנה "דרישות וחלופות", ומקטינים שטח קומה או קומות במחוונים. אפשר גם לעדכן את יעד היזם.'],
+      ['לחצתם "העתקת ההכרעה", ושום דבר לא הועתק.', 'כשאין חלופה נבחרת, אין מה להעתיק. קודם מתקנים את החלופות. אם הופיע "ההעתקה נחסמה": לוחצים פעם אחת בתוך הדף, ומנסים שוב.'],
+      F_HERE],
+    "a/prompts": [F_COPY,
+      ["פרומפט לא בנה את מה שציפיתם.", "לא ממשיכים לפרומפט הבא. כותבים ל-Claude Code מה ציפיתם לראות ומה קרה בפועל, ובודקים שוב."],
+      ['האפליקציה שנבנתה לא קוראת קובץ של תב"ע אמיתית.', 'נכון: הפרומפטים מבקשים נתוני דוגמה. לתכנית אמיתית משתמשים בפרומפט "חילוץ הזכויות מהמסמכים", תחת הכותרת "פרומפטים לעבודה עם הבינה על תכנית אמיתית".'],
+      ["הבינה שואלת שאלה שהפרומפט לא עונה עליה.", 'הנוסח חודד אחרי שתי הרצות, והחידודים האחרונים לא נבדקו בהרצה נוספת. הרשימה "מה היה חסר בפרומפטים" מראה איפה היו אי בהירויות.']],
+    "b/n1": F_B, "b/n3": F_B, "b/n6": F_B,
+    "b/n2": [F_COPY, F_NEXTB, ["בפרומפט כתוב [סוג פרויקט].", "מחליפים את הסוגריים בסוג הפרויקט שלכם, למשל: בית פרטי."], F_SENDB],
+    "b/n4": [F_COPY, F_NEXTB2, F_SENDB, F_HERE], "b/n5": [F_COPY, F_NEXTB2, F_SENDB, F_HERE],
+    "b/materials": [F_COPY,
+      ["קיבלתם תשובה מהבינה, ולא ברור מה עושים איתה.", "לפי הפרומפט, התוצאה היא קובץ HTML אחד להורדה. שומרים אותו במחשב, ופותחים אותו בדפדפן."],
+      ["המספרים בדוגמה יצאו שונים ממה שכתוב בפרומפט.", "בדוגמה צריך לצאת: תכנון 109% אדום, היתר 100% ירוק, ליווי ביצוע 72% ירוק, והפרויקט כולו 91%. אם יצא אחרת, מבקשים מהבינה להראות את החישוב, ולתקן."],
+      ["הפרויקט מסומן אדום, אף שנוצלו רק 91% מהתקציב.", "זו לא טעות. לפי הפרומפט, הרמזור של פרויקט הוא הגרוע מבין השלבים שלו, ושלב התכנון חרג."]],
+    "c/volume": [
+      ['לחצתם "הצבת הוולום במרחב", והופיע "אין וולום".', 'מכריעים חלופה בהדגמה החיה של תרגיל ב. אפשר גם למלא את השדות שתחת "הוולום שנבחר", וללחוץ "שימוש בנתונים האלה".', "clive"],
+      ['"איתור כתובת" מחזיר "הכתובת לא נמצאה" או "שירות הכתובות לא ענה".', "מקלידים קו רוחב וקו אורך בשדות שמתחת לכתובת. בלי מיקום אי אפשר להציב את הוולום.", "clive"],
+      ['"שליפה מ-OpenStreetMap" מחזירה "השירות לא ענה", או שכנים שמסומנים "הערכה".', 'מוסיפים שכנים בכפתור "הוספת שכן". שכן שמסומן "הערכה" חסר נתון גובה: מתקנים את הגובה שלו ביד.', "clive"],
+      ["אין כפתורים של איתור כתובת ושל שליפת שכנים.", 'במצב דוגמה הנתונים ממולאים מראש, ואפשר לערוך אותם. לשליפה מהרשת עוברים למצב "הדגמה חיה".', "cex"],
+      ["התצלום האווירי לא מופיע על הקרקע של המודל.", 'בודקים שהתיבה "תצלום אווירי" מסומנת. אם התצלום לא נטען, המודל מוצג בלי תצלום, והחישובים לא נפגעים.'],
+      [F_3D[0], F_3D[1], "cex"], [F_HERE[0], F_HERE[1], "cex"]],
+    "c/site": [F_LOCKC,
+      ['"שליפת גובה ושיפוע" או "תמונות מהסביבה" מחזירים "השירות לא ענה".', "לוחצים שוב אחרי רגע. הכרטיס נוצר גם בלי הנתונים האלה, מהשדות שמילאתם ביד.", "clive"],
+      ["העליתם דוח גיאוטכני, וסוג הקרקע לא התמלא.", 'הקובץ נשמר, ולא נקרא. בוחרים את סוג הקרקע ביד, בשדה "סוג קרקע".'],
+      ["השיפוע וכיוון הניקוז לא תואמים למה שרואים בשטח.", "הגובה נשלף ברזולוציה של כ-90 מטר. זה אפיון גס בלבד, ולא תחליף למדידה."]],
+    "c/climate": [F_LOCKC,
+      ['הופיע "נתוני האקלים לא התקבלו".', 'מסלול השמש וההצללה מחושבים בכלי עצמו, גם בלי השירות. לרוח, גשם וקרינה: לוחצים שוב "הרצת ניתוח אקלים".', "clive"],
+      ['כתוב "מוצגים 92 הימים האחרונים".', "נתוני השנה המלאה לא התקבלו. המספרים מתארים רק את התקופה הזו, ולא שנה שלמה.", "clive"],
+      ["שעות האור לחזית לא נראות נכונות.", 'בודקים שני דברים בתחנה "הוולום במרחב": לאן החזית פונה, ומה הגובה של כל שכן. שניהם קובעים את החישוב.'],
+      ["הצל במודל לא זז.", 'מזיזים את מחוון השעה, או בוחרים תאריך אחר. הצל מוצג רק אחרי לחיצה על "הרצת ניתוח אקלים".', "cex"]],
+    "c/feasibility": [F_LOCKC,
+      ['בטבלה יש שורה אפורה, וכתוב בה "חסר" או "לא נבדק".', 'הבדיקה לא נעשתה, כי חסר נתון. שכנים מוסיפים בתחנה "הוולום במרחב", ונספח בינוי בתחנה "סטטוטורי ואקלים".'],
+      ["החניה, כיבוי האש או הצל על השכנים יוצאים באדום, ולא ברור למה.", 'שלושתם נשענים על הנחות עבודה, ולא על התקנות. את שיעור החניה, השטח לחניה והמרחק לכיבוי אש משנים בתחנה "סטטוטורי ואקלים".'],
+      F_COPYB],
+    "c/intent": [F_LOCKC,
+      ['לחצתם "תרגום לשפה עיצובית", והופיע "אין מה לתרגם".', "כותבים תיאור, או בוחרים מילת מפתח אחת לפחות."],
+      ["התרגום דל, והכלי לא זיהה את הסגנון מהתמונות.", 'הכלי עובד לפי מילות מפתח, בלי בינה. מהתמונות הוא מוציא רק צבעים. לתרגום עשיר: מעתיקים את "פרומפט לתרגום עשיר", ומדביקים בשיחה ב-Claude.'],
+      ["המודל לא השתנה אחרי התרגום.", "בגרסה הזו התרגום הוא הצעה בלבד, והוא לא מוחל על המודל."]],
+    "c/export": [F_LOCKC,
+      ['לחצתם "סיכום להדפסה ול-PDF", והופיע "החלון נחסם".', "הדפדפן חסם חלון חדש. מאשרים לאתר הזה לפתוח חלונות, ולוחצים שוב."],
+      ["חיפשתם קובץ rvt, skp או dwg, ואין.", "הכלי מייצא IFC, DXF ו-OBJ. את שלושתם אפשר לפתוח בתוכנות התכנון."],
+      ['לחצתם "העתקת מפרט ראשוני", והופיע "טרם הוגדרה כוונת עיצוב".', 'חוזרים לתחנה "כוונת העיצוב", ולוחצים שם "תרגום לשפה עיצובית".']]
+  };
+  function qaHref(u) { return String(u).replace(/^index\.html#/, "#"); }
+  function qaById(id) { return QA.filter(function (q) { return q.id === id; })[0]; }
+  /* רשימה אחת לשני המקומות: בעיה באדום, ומה עושים בירוק */
+  function badList(rows) {
+    return '<ol class="bad-list">' + rows.map(function (r) {
+      return "<li" + (r[2] ? ' data-only="' + r[2] + '"' : "") + '><span class="bad">' + lines(esc(r[0])) + '</span><span class="good">' + lines(esc(r[1])) + "</span></li>";
+    }).join("") + "</ol>";
+  }
+  function buildQA() {
+    var box = $("#qaList"); if (!box) return;
+    box.innerHTML = QA.map(function (q) {
+      var k = "q:" + q.id;
+      return '<li class="fold" id="qa-' + esc(q.id) + '" data-seen="' + k + '">' +
+        '<b class="fold-t" role="button" tabindex="0" aria-expanded="false">' + esc(q.q) + '</b><div class="more">' +
+        '<p class="qa-a"><mark>' + lines(esc(q.a)) + "</mark></p>" +
+        '<ol class="qa-pts">' + (q.pts || []).map(function (x) { return "<li>" + lines(esc(x)) + "</li>"; }).join("") + "</ol>" +
+        "<h3>איפה זה לא עובד, ומה עושים</h3>" + badList(q.bad || []) +
+        '<h3>איפה זה בתהליך</h3><div class="qa-go">' + (q.go || []).map(function (g) { return '<a class="btn" href="' + esc(qaHref(g[1])) + '">' + esc(g[0]) + "</a>"; }).join("") + "</div>" +
+        "</div></li>";
+    }).join("");
+  }
+  function openQA(id) {
+    var it = document.getElementById("qa-" + id); if (!it) return;
+    if (!it.classList.contains("open") && foldToggle) foldToggle($(".fold-t", it));
+    setTimeout(function () { it.scrollIntoView({ block: "start" }); }, 0);
+  }
+  /* בכל תחנה, מתחת לכותרת: "אם זה לא עובד" (סגור, נפתח בלחיצה), ו"שאלה שעולה כאן" */
+  function askBox(ids) {
+    return '<div class="ask"><span class="ask-h">שאלה שעולה כאן</span>' + ids.map(function (id) {
+      var q = qaById(id); return q ? '<a class="btn" data-ask="' + id + '" href="#guide/qa?q=' + id + '">' + esc(q.q) + "</a>" : "";
+    }).join("") + "</div>";
+  }
+  function buildHelp() {
+    views.forEach(function (v) {
+      var k = key(v), fails = FAILS[k], asks = QA.length ? ASKS[k] : null, html = "";
+      /* משפט אחד שמסביר איך קוראים תחנה של כותרות */
+      if (v.group !== "open" && !isFlow(v) && $(".fold-t, .sec-t", v.el)) {
+        var hl = document.createElement("p"); hl.className = "how-line"; hl.textContent = "הכול פתוח. לחיצה על כותרת מסתירה את הפירוט שלה.";
+        $(":scope > h1", v.el).insertAdjacentElement("afterend", hl);
+      }
+      /* "אם זה לא עובד" יושב בסוף התחנה, אחרי הצעדים */
+      if (fails) { var fb = document.createElement("div"); fb.className = "fails fold"; fb.setAttribute("data-fails", k); fb.innerHTML = '<b class="fold-t" role="button" tabindex="0" aria-expanded="false">אם זה לא עובד</b><div class="more">' + badList(fails) + "</div>"; v.el.appendChild(fb); }
+      if (asks) html += askBox(asks);
+      if (html) {
+        var box = document.createElement("div"); box.className = "help"; box.innerHTML = html;
+        var cover = $(":scope > .st-box", v.el), a = cover || $(":scope > h1", v.el), n = cover ? null : a.nextElementSibling;
+        while (n && n.matches(".cbar, .what, .lead, .how-line")) { a = n; n = n.nextElementSibling; }
+        a.insertAdjacentElement("afterend", box);
+      }
+      /* שאלה ששייכת לצעד אחד של התחנה */
+      Object.keys(ASKS).forEach(function (ak) {
+        var p = ak.split(":"); if (p[0] !== k || !p[1] || !QA.length) return;
+        var st = $(':scope > .step[data-step="' + p[1] + '"] .io-in', v.el); if (!st) return;
+        var d = document.createElement("div"); d.innerHTML = askBox(ASKS[ak]);
+        st.insertBefore(d.firstChild, $(":scope > .prompt", st));
+      });
+    });
+  }
+
   /* ---------- ניווט: סרגל צד אחד (דף, תחנה, צעד), הקודם והבא ---------- */
   var views = [], current = null;
   var done = load("done", []);
@@ -416,7 +560,7 @@
           if (v === current && isFlow(v)) {
             var steps = flowSteps(v), pos = flowPos[key(v)] || 0;
             s += '<ol class="rail-steps" aria-label="צעדי התחנה">' + steps.map(function (st, j) {
-              return '<li><button type="button" class="' + (j === pos ? "on" : "") + (isDone(v, st) ? " done" : "") + '" data-go="' + j + '"' + (j === pos ? ' aria-current="step"' : "") + (unlocked(v, steps, j) ? "" : " disabled") + '><span class="n">' + (i + 1) + "." + (j + 1) + '</span><span class="t">' + esc(st.getAttribute("data-label")) + "</span></button></li>";
+              return '<li><button type="button" class="' + (j === pos ? "on" : "") + (isDone(v, st) && stepId(st) !== "explain" ? " done" : "") + (unlocked(v, steps, j) ? "" : " locked") + '" data-go="' + j + '"' + (j === pos ? ' aria-current="step"' : "") + '><span class="n">' + (i + 1) + "." + (j + 1) + '</span><span class="t">' + esc(st.getAttribute("data-label")) + "</span></button></li>";
             }).join("") + "</ol>";
           }
           return s + "</li>";
@@ -433,11 +577,16 @@
       a.classList.toggle("done", done.indexOf(k) !== -1);
       if (current && key(current) === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    var qb = $("#qaBtn"); if (qb) qb.classList.toggle("on", !!current && key(current) === "guide/qa");
     var isDone = current && done.indexOf(key(current)) !== -1;
     var mark = $("#mark");
     mark.textContent = isDone ? "בוצע. בטל" : "סמן כבוצע";
     mark.classList.toggle("on", !!isDone);
-    mark.hidden = !current || current.group === "open" || isFlow(current);
+    mark.hidden = true;
+    $$("[data-mark]").forEach(function (b) {
+      var d = done.indexOf(b.getAttribute("data-mark")) !== -1;
+      b.textContent = d ? "בוצע. בטל" : "סמן כבוצע"; b.classList.toggle("on", d); b.setAttribute("aria-pressed", String(d));
+    });
     $("#progress").textContent = done.length + " מתוך " + stations().length + " בוצעו";
   }
   /* המיקום: בסרגל העליון דף ותחנה, ומעל התוכן תחנה וצעד */
@@ -446,7 +595,7 @@
     var st = pageStations(v.page), n = st.indexOf(v), page = PAGES[v.page].split(":")[0];
     $("#where").textContent = v.page === "home" ? "" : page + " · " + (n === -1 ? v.title : (n + 1) + ". " + v.title);
     var k = PAGES[v.page] + (n === -1 ? "" : " · תחנה " + (n + 1) + " מתוך " + st.length);
-    if (isFlow(v)) { var steps = flowSteps(v); k += " · צעד " + ((flowPos[key(v)] || 0) + 1) + " מתוך " + steps.length; }
+    if (isFlow(v)) { var steps = flowSteps(v); k += " · " + steps.length + " צעדים"; }
     $("#kicker").textContent = k;
   }
   function closeRail() {
@@ -476,8 +625,9 @@
     $("#prev").disabled = i === 0;
     $("#next").disabled = i === list.length - 1;
     closeRail();
+    flowPos[key(v)] = 0;
     $("#pane").scrollTop = 0;
-    if (pageChanged) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     document.title = (v.page === "home" ? "" : v.title + " · ") + "בינה מלאכותית לאדריכלים";
     if (v.page === "a") refreshA();
     renderFlow();
@@ -486,7 +636,8 @@
   }
 
   function route() {
-    var h = decodeURIComponent((location.hash || "").slice(1)).split("/");
+    var raw = decodeURIComponent((location.hash || "").slice(1)), qi = raw.indexOf("?"), query = qi === -1 ? "" : raw.slice(qi + 1);
+    var h = (qi === -1 ? raw : raw.slice(0, qi)).split("/");
     var page = PAGES[h[0]] ? h[0] : "home";
     /* כתובת ישנה של דף שלב: עוברת לתחנה הראשונה שלו */
     var old = /^_(learn|understand|do)$/.exec(h[1] || "");
@@ -496,10 +647,27 @@
       show(first); return;
     }
     show((h[1] && find(page, h[1])) || pageViews(page)[0]);
+    /* קישור לשאלה אחת: #guide/qa?q=kelim פותח אותה */
+    var qm = /(?:^|&)q=([\w-]+)/.exec(query);
+    if (qm && current && key(current) === "guide/qa") openQA(qm[1]);
   }
   function step(d) {
     var list = pageViews(current.page), i = list.indexOf(current) + d;
     if (list[i]) location.hash = key(list[i]);
+  }
+
+  /* סוף כל תחנה: וי "בוצע", וקישור ורוד לתחנה הבאה */
+  function buildEnds() {
+    stations().forEach(function (v) {
+      var list = pageViews(v.page), nx = list[list.indexOf(v) + 1], end = document.createElement("div");
+      end.className = "st-end";
+      end.innerHTML = '<button class="btn" type="button" data-mark="' + key(v) + '">סמן כבוצע</button>' +
+        (nx ? '<a class="btn go" href="#' + key(nx) + '">הלאה: ' + esc(nx.title) + "</a>" : (function () {
+          var i = RAIL_PAGES.map(function (p) { return p[0]; }).indexOf(v.page), np = RAIL_PAGES[i + 1];
+          return np ? '<a class="btn go" href="#' + np[0] + '">הלאה: ' + esc(PAGES[np[0]]) + "</a>" : '<a class="btn go" href="#home">זו התחנה האחרונה. חזרה לדף הבית</a>';
+        })());
+      v.el.appendChild(end);
+    });
   }
 
   /* דף הפתיחה של כל דף: רשימה ממוספרת של התחנות, לפי הסדר */
@@ -509,6 +677,9 @@
       box.innerHTML = '<h3>התחנות, לפי הסדר</h3><ol class="st-list">' + pageStations(page).map(function (v, i) {
         return '<li><a class="btn" href="#' + key(v) + '"><span>' + (i + 1) + "</span>" + esc(v.title) + "</a></li>";
       }).join("") + "</ol>";
+      /* הפעולה הבאה בדף הפתיחה: כפתור ורוד אחד אל התחנה הראשונה */
+      var first = pageStations(page)[0], view = box.closest(".view");
+      if (first && view && !$(".btn.go", view)) box.insertAdjacentHTML("beforeend", '<p class="st-start"><a class="btn go" href="#' + key(first) + '">מתחילים: ' + esc(first.title) + "</a></p>");
     });
   }
 
@@ -525,6 +696,7 @@
     title.classList.add("fold-t");
     title.setAttribute("role", "button"); title.setAttribute("tabindex", "0"); title.setAttribute("aria-expanded", "false");
   }
+  var foldToggle = null;
   function stagify() {
     $$(".view").forEach(function (view) {
       if (view.classList.contains("home")) return;
@@ -546,7 +718,6 @@
       $$(".fold:not([data-seen]), .sec-t", view).forEach(function (el, i) {
         if (el.closest("ol[data-list]")) return;
         var k = "s:" + vk + ":" + i; el.setAttribute("data-seen", k);
-        if (seen.indexOf(k) !== -1) el.classList.add("seen");
       });
       $$(":scope > .lead, :scope > p, .warn, .tiny", view).forEach(function (el) {
         if (el.closest(".sec-more") || el.classList.contains("reco") || el.classList.contains("what") || el.closest(".io-out")) return;
@@ -554,7 +725,7 @@
       });
     });
     $$(".focus .tiny").forEach(function (el) { el.classList.add("more-all"); });
-    function markSeen(el) {
+    function markSeen(el) { return;
       var k = el.getAttribute("data-seen"); if (!k) return;
       el.classList.add("seen");
       if (seen.indexOf(k) === -1) { seen.push(k); save("seen", seen); }
@@ -574,6 +745,7 @@
         if (open) markSeen(it);
       }
     }
+    foldToggle = toggle;
     document.addEventListener("click", function (e) {
       if (e.target.closest("a")) return;
       var t = e.target.closest(".fold-t, .sec-t"); if (t) toggle(t);
@@ -581,14 +753,18 @@
     document.addEventListener("keydown", function (e) {
       if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".fold-t, .sec-t")) { e.preventDefault(); toggle(e.target); }
     });
-    var all = load("all", false);
-    function paintAll() {
-      document.body.classList.toggle("all", all);
-      var b = $("#allBtn"); b.textContent = all ? "הסתר פירוט" : "הצג הכול"; b.classList.toggle("on", all); b.setAttribute("aria-pressed", String(all));
-    }
-    $("#allBtn").addEventListener("click", function () { all = !all; save("all", all); paintAll(); });
-    paintAll();
+    /* הכול גלוי כברירת מחדל. "הסתר הכול" נשמר רק כשהמשתמש בחר בו בעצמו. */
+    setAllOpen = function (open) {
+      document.body.classList.toggle("all", open);
+      $$(".fold").forEach(function (it) { it.classList.toggle("open", open); var t = $(":scope > .fold-t", it); if (t) t.setAttribute("aria-expanded", String(open)); });
+      $$(".sec-t").forEach(function (t) { var box = t.nextElementSibling; if (box) box.hidden = !open; t.classList.toggle("open", open); t.setAttribute("aria-expanded", String(open)); });
+      $$(".prompt").forEach(function (box) { var pre = $("pre", box), b = $('[data-act="toggle"]', box); if (pre) pre.hidden = !open; if (b) b.textContent = open ? "הסתר" : "הצג"; });
+      var fw = $("#fitWrap"), fh = $("#fitToggle"); if (fw && fh) { fw.hidden = !open; fh.classList.toggle("open", open); fh.setAttribute("aria-expanded", String(open)); }
+      var b = $("#allBtn"); b.textContent = open ? "הסתר הכול" : "הצג הכול"; b.setAttribute("aria-pressed", String(!open));
+    };
+    $("#allBtn").addEventListener("click", function () { hideAll = !hideAll; save("hide", hideAll); setAllOpen(!hideAll); });
   }
+  var hideAll = load("hide", false), setAllOpen = function () {};
 
   function buildHome() {
     $("#homeName").textContent = HOME.name;
@@ -674,7 +850,7 @@
   }
 
   /* =====================================================================
-     מפגש ב: מגרש, מסמכים, פרמטרים, חלופות ובדיקת התאמה
+     תרגיל ב: מגרש, מסמכים, פרמטרים, חלופות ובדיקת התאמה
      ===================================================================== */
   /* ששת הפרומפטים שבונים אפליקציה כזו ב-Claude Code */
   var BUILD = window.BUILD_PROMPTS || []; /* assets/prompts-b.js */
@@ -1249,6 +1425,7 @@
   function stepId(st) { return st.getAttribute("data-step"); }
   function stepKey(v, st) { return key(v) + ":" + stepId(st); }
   function isDone(v, st) {
+    if (stepId(st) === "explain") return true;
     var f = v.page === "a" ? STEP_DONE[stepId(st)] : (EXT[v.page] && EXT[v.page].done && EXT[v.page].done[stepId(st)]);
     return f ? f() : visited.indexOf(stepKey(v, st)) !== -1;
   }
@@ -1260,61 +1437,106 @@
     for (var j = 0; j < i; j++) if (!isDone(v, steps[j])) return false;
     return true;
   }
+  /* הצעד שהגלילה עומדת עליו. משמש את הסרגל הימני בלבד. */
   function curStep() {
     if (!current || !current.el.classList.contains("flow")) return null;
     var steps = flowSteps(current);
     return steps[flowPos[key(current)] || 0] || null;
   }
+  /* כל הצעדים של התחנה מוצגים זה מתחת לזה. צעד שעוד לא נפתח נשאר גלוי, עם שורה שאומרת מה עושים קודם. */
   function renderFlow() {
     var v = current;
     if (!v) return;
     if (!isFlow(v)) { buildRail(v.page); paintRail(); paintWhere(); mountVP(); return; }
-    var steps = flowSteps(v), k = key(v), pos = Math.min(flowPos[k] || 0, steps.length - 1);
-    while (pos > 0 && !unlocked(v, steps, pos)) pos--;
-    flowPos[k] = pos;
+    var steps = flowSteps(v), k = key(v);
+    flowPos[k] = Math.min(flowPos[k] || 0, steps.length - 1);
     if (steps.every(function (st) { return isDone(v, st); }) && done.indexOf(k) === -1) { done.push(k); save("done", done); }
     /* הצעדים של התחנה יושבים בסרגל הצד, ברמה 3 */
     buildRail(v.page); paintRail(); paintWhere();
-    steps.forEach(function (st, i) { st.hidden = i !== pos; });
-    var foot = $(":scope > .flow-foot", v.el);
-    if (!foot) { foot = document.createElement("div"); foot.className = "flow-foot"; v.el.appendChild(foot); }
-    var cur = steps[pos], need = VIEW_NEEDS[k], needOk = !need || need.ok(), last = pos === steps.length - 1;
-    var canNext = stepId(cur) === "explain" ? needOk : isDone(v, cur);
-    var list = pageViews(v.page), nextView = list[list.indexOf(v) + 1];
-    foot.innerHTML = (pos > 0 ? '<button class="btn" type="button" data-go="' + (pos - 1) + '">חזרה</button>' : "<span></span>") +
-      (!needOk ? '<span class="need">' + need.text + ' <a href="' + need.to + '">לתחנה</a></span>' : "<span></span>") +
-      (last ? (nextView ? '<a class="btn dark' + (canNext ? "" : " off") + '" href="#' + key(nextView) + '">הלאה: ' + esc(nextView.title) + "</a>" : "<span></span>")
-        : '<button class="btn dark" type="button" data-next' + (canNext ? "" : " disabled") + ">המשך: " + esc(steps[pos + 1].getAttribute("data-label")) + "</button>");
+    var old = $(":scope > .flow-foot", v.el); if (old) old.remove();
+    var need = VIEW_NEEDS[k], needOk = !need || need.ok(), n = pageStations(v.page).indexOf(v) + 1, firstOpen = null;
+    steps.forEach(function (st, i) {
+      st.hidden = false;
+      var head = st.previousElementSibling;
+      if (!head || !head.classList.contains("step-head")) { head = document.createElement("div"); head.className = "step-head"; st.parentNode.insertBefore(head, st); }
+      var ok = unlocked(v, steps, i), ex = stepId(st) === "explain", dn = !ex && isDone(v, st), wait = "";
+      if (!ok) {
+        var prev = steps.filter(function (x, j) { return j < i && !isDone(v, x); })[0];
+        wait = !needOk ? esc(need.text) + ' <a class="btn small" href="' + need.to + '">לתחנה</a>' : 'הצעד הזה נפתח אחרי שמשלימים את הצעד "' + esc(prev ? prev.getAttribute("data-label") : "") + '".';
+      }
+      var html = '<p class="step-t" role="heading" aria-level="2"><span class="n">' + n + "." + (i + 1) + '</span><span class="t">' + esc(st.getAttribute("data-label")) + "</span>" + (dn ? '<span class="step-ok">בוצע</span>' : "") + "</p>" +
+        (wait ? '<p class="step-wait">' + wait + "</p>" : "");
+      if (head.getAttribute("data-h") !== html) { head.innerHTML = html; head.setAttribute("data-h", html); }
+      head.setAttribute("data-i", i);
+      head.classList.toggle("done", dn); head.classList.toggle("locked", !ok);
+      st.classList.toggle("locked", !ok);
+      if (ok) st.removeAttribute("inert"); else st.setAttribute("inert", "");
+      if (ok && !ex && !dn && !firstOpen) firstOpen = st;
+    });
+    /* הפעולה הבאה בוורוד: הכפתור הראשי של הצעד הראשון שעוד לא הושלם */
+    $$(".btn.go[data-act1]", v.el).forEach(function (b) { b.classList.remove("go"); b.removeAttribute("data-act1"); });
+    if (firstOpen) {
+      var act = $$(".btn.dark", firstOpen).filter(function (b) { return !b.closest(".prompt") && b.offsetParent !== null; })[0];
+      if (act && act.disabled) { var alt = $("#demoDocs", firstOpen); if (!alt || alt.hidden) alt = $("#livePasteBtn", firstOpen); act = alt || null; }
+      if (act) { act.classList.add("go"); act.setAttribute("data-act1", ""); }
+    }
     mountVP();
     if (v.page === "a" && window.update3D) window.update3D();
-    if (EXT[v.page] && EXT[v.page].render) EXT[v.page].render(v, cur, pos);
+    if (EXT[v.page] && EXT[v.page].render) EXT[v.page].render(v, null, 0);
+  }
+  var followOff = 0;
+  function paintStepOn() {
+    var k = key(current), pos = flowPos[k] || 0;
+    $$("#rail .rail-steps button").forEach(function (b, j) { b.classList.toggle("on", j === pos); if (j === pos) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    paintWhere();
+  }
+  /* הסרגל הימני עוקב אחרי הגלילה */
+  function followScroll() {
+    if (!current || !isFlow(current) || Date.now() < followOff) return;
+    var heads = $$(":scope > .step-head", current.el), line = window.innerHeight * 0.42, pos = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top <= line) pos = i; });
+    var pane = $("#pane"), se = document.scrollingElement;
+    if ((pane.scrollHeight > pane.clientHeight + 4 && pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 4) ||
+        (se.scrollHeight > se.clientHeight + 4 && se.scrollTop + se.clientHeight >= se.scrollHeight - 4)) pos = heads.length - 1;
+    if (pos !== (flowPos[key(current)] || 0)) { flowPos[key(current)] = pos; paintStepOn(); }
   }
   function wireFlow() {
     document.addEventListener("click", function (e) {
-      var t = e.target.closest && e.target.closest("[data-go], [data-next], [data-reveal]");
+      var t = e.target.closest && e.target.closest("[data-go], [data-reveal]");
       if (!t || !current) return;
-      var k = key(current), steps = flowSteps(current);
+      var k = key(current);
       if (t.hasAttribute("data-reveal")) {
         var st = t.closest(".step"), out = $("[data-revealed]", st);
         if (out) out.hidden = false;
         markVisited(stepKey(current, st)); renderFlow(); return;
       }
-      if (t.hasAttribute("data-next")) { markVisited(stepKey(current, steps[flowPos[k] || 0])); flowPos[k] = (flowPos[k] || 0) + 1; }
-      else flowPos[k] = Number(t.getAttribute("data-go"));
-      renderFlow();
-      $("#pane").scrollTop = 0;
+      /* פריט צעד בסרגל: גולל אל הצעד */
+      var i = Number(t.getAttribute("data-go")), head = $$(":scope > .step-head", current.el)[i];
+      flowPos[k] = i; followOff = Date.now() + 700; paintStepOn();
+      if (head) { if (i === 0) { $("#pane").scrollTop = 0; window.scrollTo(0, 0); } else head.scrollIntoView({ block: "start" }); }
     });
+    var tick = false;
+    document.addEventListener("scroll", function () {
+      if (tick) return; tick = true;
+      requestAnimationFrame(function () { tick = false; followScroll(); });
+    }, true);
     document.addEventListener("input", function (e) {
       var t = e.target;
       if (t.matches && t.matches("textarea[data-note]")) { notes[t.getAttribute("data-note")] = t.value; save("notes", notes); }
     });
   }
 
+  /* מודל אחד בלבד: הוא יושב בצעד "מגרש ובניין" כשנבחר מגרש, ולפני כן בצעד "מסמכים ומודל" */
   function mountVP() {
-    var st = curStep(), vp = $("#vp"), slot = st && $('[data-slot="vp"]', st), id = st ? stepId(st) : "";
-    var ok = slot && ((id === "docs" && A.planBuilt) || (id === "plot" && A.planBuilt && A.plot));
-    if (ok) { if (vp.parentNode !== slot) slot.appendChild(vp); }
-    else if (vp.parentNode !== $("#vpStore")) $("#vpStore").appendChild(vp);
+    var v = current, vp = $("#vp"), store = $("#vpStore"), slot = null, note = $("#vpMoved");
+    if (v && key(v) === "a/plan" && A.planBuilt) slot = $('.step[data-step="' + (A.plot && PLAN.plots[A.plot] ? "plot" : "docs") + '"] [data-slot="vp"]', v.el);
+    if (slot) { if (vp.parentNode !== slot) slot.appendChild(vp); }
+    else if (vp.parentNode !== store) store.appendChild(vp);
+    var docsSlot = v && key(v) === "a/plan" ? $('.step[data-step="docs"] [data-slot="vp"]', v.el) : null;
+    if (docsSlot) {
+      if (!note) { note = document.createElement("p"); note.id = "vpMoved"; note.className = "small muted"; note.textContent = 'המודל מוצג עכשיו בצעד "מגרש ובניין", עם המגרש שנבחר.'; docsSlot.parentNode.insertBefore(note, docsSlot.nextSibling); }
+      note.hidden = !(slot && slot !== docsSlot);
+    }
   }
 
   /* המודל התלת-ממדי קורא מכאן את התכנית, את המגרש שנבחר ואת הבניין */
@@ -1323,7 +1545,7 @@
   }
   window.TOOL = {
     plan: function () {
-      var st = curStep(), focus = st && stepId(st) === "plot" && A.plot && PLAN.plots[A.plot] ? A.plot : null, out;
+      var focus = A.planBuilt && A.plot && PLAN.plots[A.plot] ? A.plot : null, out;
       out = { margin: PLAN.margin, road: PLAN.road, flh: FLH, focus: focus, plots: Object.keys(PLAN.plots).map(function (id) {
         var g = PLAN.plots[id]; return { id: id, x: g.x, y: g.y, w: g.w, d: g.d };
       }), boxes: [], zone: null };
@@ -1336,7 +1558,7 @@
       return out;
     },
     volume: function () { return volumeNow(); },
-    pick: function (id) { var st = curStep(); if (st && stepId(st) === "plot") choosePlot(id); },
+    pick: function (id) { if (A.planBuilt && A.plot) choosePlot(id); },
     visible: function () { var h = $("#iso3d"); return document.body.getAttribute("data-page") === "a" && !!h && h.offsetParent !== null; }
   };
 
@@ -1659,7 +1881,7 @@
           edits = { lists: {}, texts: {} }; save("edits", edits); location.reload();
         } },
         { label: "איפוס סימוני הביצוע", onSelect: function () { done = []; seen = []; save("done", done); save("seen", seen); location.reload(); } },
-        { label: "התחלת מפגש ב מחדש", onSelect: function () {
+        { label: "התחלת תרגיל ב מחדש", onSelect: function () {
           A = freshA(); save(aKey(), A);
           visited = visited.filter(function (k) { return k.indexOf("a/") !== 0; }); save("flowv", visited); location.reload();
         } }
@@ -1681,7 +1903,7 @@
     return { mode: MODE, plotId: id, key: sum.best, kind: x.a.kind, name: ALT_NAME[x.a.kind], W: g.W, D: g.D, boxes: JSON.parse(JSON.stringify(g.boxes)),
       flh: FLH, R: JSON.parse(JSON.stringify(p.R)), c: JSON.parse(JSON.stringify(x.c)), tone: x.tone, why: sum.why, area: L.area, parkRate: SYS().park };
   }
-  /* חישוב על מצב אחר של מפגש ב, בלי לגעת במצב הפתוח: מחליפים זמנית את המשתנים ומחזירים */
+  /* חישוב על מצב אחר של תרגיל ב, בלי לגעת במצב הפתוח: מחליפים זמנית את המשתנים ומחזירים */
   function withState(st, mode, fn) {
     var sA = A, sM = MODE, sP = PLAN, sD = DEMO, sF = FLH;
     try {
@@ -1706,7 +1928,7 @@
     });
     return JSON.parse(JSON.stringify(exVol));
   }
-  /* הוולום של מפגש ב: "example" קבוע, "live" מההדגמה החיה השמורה */
+  /* הוולום של תרגיל ב: "example" קבוע, "live" מההדגמה החיה השמורה */
   function volumeFor(which) {
     if (which === "example") return exampleVolume();
     if (MODE === "live") return volumeNow();
@@ -1714,7 +1936,7 @@
     return withState(st, "live", volumeNow);
   }
 
-  /* גשר לדפים נוספים (מפגש ג) */
+  /* גשר לדפים נוספים (תרגיל ג) */
   window.APP = { load: load, save: save, esc: esc, fmt: fmt, has: has, copy: copy, $: $, $$: $$, rich: rich, lines: lines, ext: EXT, needs: VIEW_NEEDS,
     refresh: function () { renderFlow(); }, docPut: docPut, docDel: docDel, docs: function () { return docsCache; },
     sys: function () { return SYS(); }, volume: function (which) { return volumeFor(which || "live"); }, current: function () { return current; }, FLH: function () { return FLH; } };
@@ -1734,6 +1956,10 @@
     renderLists();
     splitSentences();
     stagify();
+    buildQA();
+    buildHelp();
+    buildEnds();
+    setAllOpen(!hideAll);
     applyTexts();
     wireEditing();
     wireA();
@@ -1745,8 +1971,9 @@
     $("#storyReplay").addEventListener("click", story);
     $("#prev").addEventListener("click", function () { step(-1); });
     $("#next").addEventListener("click", function () { step(1); });
-    $("#mark").addEventListener("click", function () {
-      var k = key(current), i = done.indexOf(k);
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-mark]"); if (!b) return;
+      var k = b.getAttribute("data-mark"), i = done.indexOf(k);
       if (i === -1) done.push(k); else done.splice(i, 1);
       save("done", done); paintRail();
     });

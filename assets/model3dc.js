@@ -1,4 +1,4 @@
-/* מודל מפגש ג: הוולום במרחב, עם שכנים וצל לפי מיקום השמש. קורא את המצב מ-window.CTOOL. */
+/* מודל תרגיל ג: הוולום במרחב, עם שכנים וצל לפי מיקום השמש. קורא את המצב מ-window.CTOOL. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 

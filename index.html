@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>בינה מלאכותית לאדריכלים</title>
-<meta name="description" content="קורס בשני מפגשים לאדריכלים: מזכויות בנייה למודל תלת-ממדי, ומהמשרד לכלי ניהול.">
+<meta name="description" content="קורס לאדריכלים בשלושה תרגילים: ניהול הסטודיו, מבחן התב&quot;ע, ומהחלופה למודל עבודה.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -20,9 +20,10 @@
   <span id="where" aria-live="polite"></span>
   <span class="grow"></span>
   <button class="btn" id="railBtn" type="button" aria-controls="rail" aria-expanded="false">כל השלבים</button>
+  <a class="btn" id="qaBtn" href="#guide/qa">שאלות ותשובות</a>
   <div class="walk" aria-label="מעבר בין תחנות">
     <button class="btn" id="prev" type="button">הקודם</button>
-    <button class="btn" id="next" type="button">הבא</button>
+    <button class="btn go" id="next" type="button">הבא</button>
   </div>
   <span id="progress"></span>
   <ai-menu chat="https://claude.ai/code/session_018qeN1B15zgyFTiEuRioVsy"></ai-menu>
@@ -35,8 +36,8 @@
     <div class="pane" id="pane">
       <div class="pane-top">
         <span id="kicker"></span>
-        <span class="modebar" id="cModeBar" role="group" aria-label="מצב מפגש ג"><button class="btn" type="button" data-cmode="example">דוגמה</button><button class="btn" type="button" data-cmode="live">הדגמה חיה</button></span>
-        <span class="modebar" id="modeBar" role="group" aria-label="מצב המפגש"><button class="btn" type="button" data-mode="example">דוגמה</button><button class="btn" type="button" data-mode="live">הדגמה חיה</button></span>
+        <span class="modebar" id="cModeBar" role="group" aria-label="מצב תרגיל ג"><button class="btn" type="button" data-cmode="example">דוגמה</button><button class="btn" type="button" data-cmode="live">הדגמה חיה</button></span>
+        <span class="modebar" id="modeBar" role="group" aria-label="מצב התרגיל"><button class="btn" type="button" data-mode="example">דוגמה</button><button class="btn" type="button" data-mode="live">הדגמה חיה</button></span>
         <span class="pane-tools"><span id="editNote" hidden>מצב עריכה · נשמר אוטומטית</span><button class="btn" id="editDone" type="button" hidden>סיום עריכה</button><button class="btn" id="allBtn" type="button" aria-pressed="false">הצג הכול</button><button class="btn" id="mark" type="button">סמן כבוצע</button></span>
       </div>
 
@@ -53,10 +54,10 @@
               <article class="home-post" id="post" hidden></article>
             </div>
           </div>
-          <nav class="home-cards" aria-label="המפגשים">
-            <a class="hcard" href="#b"><span>מפגש א</span><b>ניהול הסטודיו</b><em>מהנתון לשליטה במשרד.</em><i data-count="b"></i></a>
-            <a class="hcard" href="#a"><span>מפגש ב</span><b>מבחן התב"ע</b><em>מזכויות בנייה למודל.<br>מהמודל להכרעה.</em><i data-count="a"></i></a>
-            <a class="hcard" href="#c"><span>מפגש ג</span><b>מהחלופה למודל עבודה</b><em>מהוולום הנבחר למודל מוצב, מנותח ומוכן לייצוא.</em><i data-count="c"></i></a>
+          <nav class="home-cards" aria-label="התרגילים">
+            <a class="hcard" href="#b"><span>תרגיל א</span><b>ניהול הסטודיו</b><em>מהנתון לשליטה במשרד.</em><i data-count="b"></i></a>
+            <a class="hcard" href="#a"><span>תרגיל ב</span><b>מבחן התב"ע</b><em>מזכויות בנייה למודל.<br>מהמודל להכרעה.</em><i data-count="a"></i></a>
+            <a class="hcard" href="#c"><span>תרגיל ג</span><b>מהחלופה למודל עבודה</b><em>מהוולום הנבחר למודל מוצב, מנותח ומוכן לייצוא.</em><i data-count="c"></i></a>
           </nav>
         </div>
         <figure class="home-figure" id="homeFigure">
@@ -69,7 +70,14 @@
 
       <section class="view cover" data-page="guide" data-group="open" data-id="start" data-title="פתיחה">
         <h1>כל מה שצריך כדי לבנות אפליקציה מקצה לקצה.</h1>
+        <p class="what"><mark>כאן הידע שמשותף לכל התרגילים.</mark> מה כל כלי עושה, איך עובדים נכון, ותבניות להעתקה. קוראים לפי הסדר, או קופצים לתחנה שצריך.</p>
         <div class="st-box" data-stations="guide"></div>
+      </section>
+
+      <section class="view" data-page="guide" data-group="learn" data-id="qa" data-title="שאלות ותשובות">
+        <h1>השאלות שעולות בדרך, ותשובה מעשית לכל אחת.</h1>
+        <p class="what">לכל שאלה: שורה תחתונה, נקודות, איפה זה לא עובד, ואיפה זה מופיע בתהליך.</p>
+        <ol class="qa-list" id="qaList"></ol>
       </section>
 
       <section class="view" data-page="guide" data-group="learn" data-id="principles" data-title="תובנות">
@@ -117,6 +125,8 @@
           <div class="gloss"><dt>סקיל (skill)</dt><dd>חבילת הוראות קבועה שהכלי טוען כשהמשימה דורשת אותה.</dd></div>
           <div class="gloss"><dt>חיבור (connector / MCP)</dt><dd>דרך שמחברת את הכלי למערכת חיצונית, כמו דרייב, יומן או בסיס נתונים.</dd></div>
           <div class="gloss"><dt>סוכן משנה (subagent)</dt><dd>עותק של הכלי שמקבל משימה משלו ומחזיר תוצאה, בלי להעמיס על השיחה הראשית.</dd></div>
+          <div class="gloss"><dt>מאגר (repository)</dt><dd>התיקייה של הפרויקט, עם כל הקבצים שלו ועם ההיסטוריה של השינויים בהם.</dd></div>
+          <div class="gloss"><dt>פריסה (deploy)</dt><dd>העלאת האפליקציה לרשת, כך שנפתחת בכתובת שאפשר לשלוח לאחרים.</dd></div>
           <div class="gloss"><dt>אפיון</dt><dd>תיאור הבעיה, המשתמש, המסכים והנתונים לפני שבונים. אפיון נכתב לפני קוד.</dd></div>
         </dl>
       </section>
@@ -127,7 +137,7 @@
       </section>
 
       <section class="view" data-page="guide" data-group="understand" data-id="processes" data-title="תהליכים חוזרים">
-        <h1>תהליכים שחוזרים בכל מפגש.</h1>
+        <h1>תהליכים שחוזרים בכל תרגיל.</h1>
         <div class="stack">
           <div>
             <h2>עבודה עם AI על בעיה</h2>
@@ -258,16 +268,16 @@
 
       <section class="view" data-page="guide" data-group="do" data-id="apps" data-title="אפליקציות להדגמה">
         <h1>אפליקציות חיות, מהפשוטה אל המורכבת.</h1>
-        <p class="lead">כל אפליקציה נפתחת בכתובת החיה שלה, ולצידה מאגר הקוד. השיבוץ לפי רמה עוד לא אושר.</p>
+        <p class="lead">כל אפליקציה נפתחת בכתובת החיה שלה, ולצידה מאגר הקוד.</p>
         <div class="apps" id="appsList"></div>
       </section>
 
-      <!-- ===================== מפגש ב: מקצה לקצה, קלט ופלט ===================== -->
+      <!-- ===================== תרגיל ב: מקצה לקצה, קלט ופלט ===================== -->
 
       <section class="view cover" data-page="a" data-group="open" data-id="start" data-title="פתיחה">
         <h1>מהתב"ע לחלופה נבחרת, מקצה לקצה.</h1>
         <p class="what"><mark>לומדים לבנות אפליקציה שמחלצת זכויות בנייה מתב"ע.</mark> עוברים על האפליקציה צעד אחר צעד. בכל צעד: קלט, פלט, והפרומפט שבונה אותו.</p>
-        <ol class="chain" aria-label="התהליך של המפגש">
+        <ol class="chain" aria-label="התהליך של התרגיל">
           <li><span>קלט</span>מסמכי התב"ע</li>
           <li class="out"><span>פלט</span>מודל הקו הכחול והמגרשים</li>
           <li><span>קלט</span>מספר מגרש</li>
@@ -282,7 +292,7 @@
           <div><button class="btn" type="button" data-mode="live">הדגמה חיה</button><p>הנתונים שלך. מעלים או מדביקים טבלה, מגדירים מגרשים, מזינים דרישות, ומקבלים חלופות והכרעה על הנתונים האלה.</p></div>
         </div>
         <div class="st-box" data-stations="a"></div>
-        <p class="nb-link"><a class="btn dark" href="notebook.html">מחברת התרגיל: מבחן התב"ע</a> <span class="small muted">בונים את האפליקציה בעצמכם, שלב אחרי שלב: פרומפט, סרטון ובדיקת קבלה לכל שלב.</span></p>
+        <p class="nb-link"><a class="btn dark" href="notebook.html">מחברת התרגיל: מבחן התב"ע</a> <span class="small muted">בונים את האפליקציה בעצמכם, שלב אחרי שלב: מה צריך, מה פותחים, מה עושים, דוגמה ווי.</span></p>
       </section>
 
       <section class="view flow" data-page="a" data-group="learn" data-id="plan" data-title="מהתב&quot;ע למגרש">
@@ -476,10 +486,11 @@
         </ol>
       </section>
 
-      <!-- ===================== מפגש א: נבנה מהנתונים ב-app.js ===================== -->
+      <!-- ===================== תרגיל א: נבנה מהנתונים ב-app.js ===================== -->
       <section class="view cover" data-page="b" data-group="open" data-id="start" data-title="פתיחה">
         <h1>מהנתון לשליטה במשרד.</h1>
-        <ol class="chain" aria-label="התהליך של המפגש">
+        <p class="what"><mark>מגדירים כלי קטן שמראה, לכל פרויקט במשרד, תקציב מול ביצוע.</mark> בכל תחנה: הסבר קצר, פרומפט להעתקה, ושאלה אחת לבינה. בתחנה האחרונה: שלושת הפרומפטים שבונים את הכלי.</p>
+        <ol class="chain" aria-label="התהליך של התרגיל">
           <li><span>קלט</span>המשרד כפי שהוא</li>
           <li class="out"><span>פלט</span>חמש ישויות</li>
           <li class="out"><span>פלט</span>שלבים ועלויות</li>
@@ -493,17 +504,17 @@
       </section>
       <div id="viewsB"></div>
 
-      <!-- ===================== מפגש ג: מהחלופה הנבחרת למודל עבודה. הלוגיקה ב-session-c.js ===================== -->
+      <!-- ===================== תרגיל ג: מהחלופה הנבחרת למודל עבודה. הלוגיקה ב-session-c.js ===================== -->
       <section class="view cover" data-page="c" data-group="open" data-id="start" data-title="פתיחה" hidden>
         <h1>מהחלופה הנבחרת למודל עבודה.</h1>
         <p class="what"><mark>נבחרה חלופה, ויש וולום מאושר. זו אמורה להיות ההתחלה האמיתית.</mark> מציבים את הוולום במרחב, אוספים את מה שקיים, מבינים מה מותר ומה דוחף, ויוצאים עם מודל מוכן לייצוא.</p>
         <div class="cbar" data-cbar></div>
         <div class="modes" aria-label="בחירת מצב">
-          <div><button class="btn" type="button" data-cmode="example">דוגמה</button><p>חלופה קבועה של מגרש 633 מהדוגמה של מבחן התב"ע, עם כתובת, שכנים, אקלים וכוונה ממולאים מראש. עוברים את כל הצמתים במהירות ורואים איך הכול נראה.</p></div>
-          <div><button class="btn" type="button" data-cmode="live">הדגמה חיה</button><p>הנתונים שלך: החלופה שהכרעת בהדגמה החיה של מפגש ב, כתובת, שכנים, קבצים ובחירות. הכול מתחיל ריק.</p></div>
+          <div><button class="btn" type="button" data-cmode="example">דוגמה</button><p>חלופה קבועה של מגרש 633 מהדוגמה של מבחן התב"ע, עם כתובת, שכנים, אקלים וכוונה ממולאים מראש. עוברים את כל התחנות במהירות, ורואים איך הכול נראה.</p></div>
+          <div><button class="btn" type="button" data-cmode="live">הדגמה חיה</button><p>הנתונים שלך: החלופה שהכרעת בהדגמה החיה של תרגיל ב, כתובת, שכנים, קבצים ובחירות. הכול מתחיל ריק.</p></div>
         </div>
         <div class="st-box" data-stations="c"></div>
-        <div class="io-act cex"><button class="btn dark" type="button" id="cRunAll">הרצת כל הדוגמה</button><span class="tiny">ממלא את כל הצמתים, ואפשר לעבור ביניהם ולראות את התוצאות.</span></div>
+        <div class="io-act cex"><button class="btn dark" type="button" id="cRunAll">הרצת כל הדוגמה</button><span class="tiny">ממלא את כל התחנות, ואפשר לעבור ביניהן ולראות את התוצאות.</span></div>
         <p class="nb-link"><a class="btn dark" href="notebook.html?m=c">מחברת התרגיל: מהחלופה למודל עבודה</a> <span class="small muted">שלב אחרי שלב: מה צריך, מה פותחים, מה עושים, דוגמה ווי.</span></p>
         <ol class="week" id="cWeek" aria-label="שבוע של איסוף מידע ידני, מול 90 שניות באפליקציה">
           <li><b>יום ראשון</b>פותח מפות, מגיע לשטח ומצלם 40 תמונות בלי שיטה. חלקן שמישות. הן נשמרות בתיקייה "שטח 12.11" ולא נפתחות שוב.</li>
@@ -513,7 +524,7 @@
           <li><b>יום חמישי</b>כועס. לא על הפרויקט, אלא על כל הזמן שהלך לאיסוף מידע שלא הפך לידע.</li>
           <li class="after"><b>עם האפליקציה</b>90 שניות. כל מה שאספת בשבוע מוכן. מתחילים לעבוד.</li>
         </ol>
-        <div class="io-act"><button class="btn small" type="button" id="cWeekReplay">הפעלה מחדש</button> <a class="btn dark" href="#c/volume">מתחילים: הוולום במרחב</a></div>
+        <div class="io-act"><button class="btn small" type="button" id="cWeekReplay">הפעלה מחדש</button> <a class="btn go" href="#c/volume">מתחילים: הוולום במרחב</a></div>
         <h2>שלושה אופקים, ומנוע אחד</h2>
         <ol class="chain" aria-label="שלושת האופקים">
           <li><span>אופק 1 · עובדות</span>מה קיים</li>
@@ -524,21 +535,21 @@
         </ol>
       </section>
 
-      <!-- צומת 1 -->
+      <!-- תחנה 1 -->
       <section class="view flow" data-page="c" data-group="learn" data-id="volume" data-title="הוולום במרחב" hidden>
         <h1>הוולום עומד במרחב האמיתי, לא על דף ריק.</h1>
         <div class="cbar" data-cbar></div>
         <div class="step" data-step="explain" data-label="ההסבר">
-          <p class="what"><mark>הוולום שנבחר במפגש ב נכנס לכתובת אמיתית, עם הסביבה הבנויה שלו.</mark> בודקים דבר אחד: האם הוא עומד בגובה הנכון ביחס לבניין הסמוך.</p>
+          <p class="what"><mark>הוולום שנבחר בתרגיל ב נכנס לכתובת אמיתית, עם הסביבה הבנויה שלו.</mark> בודקים דבר אחד: האם הוא עומד בגובה הנכון ביחס לבניין הסמוך.</p>
           <ol class="chain">
             <li><span>קלט</span>הוולום הנבחר וכתובת</li>
             <li class="out"><span>פלט</span>מודל מוצב, עם שכנים</li>
           </ol>
           <ol class="explain">
-            <li><div><b>מאיפה מגיע הוולום</b><p>מהחלופה שנבחרה בהכרעה של מפגש ב: קומות, גובה, שטחים וקווי בניין. אם לא נבחרה חלופה, מזינים את הפרמטרים ידנית.</p></div></li>
+            <li><div><b>מאיפה מגיע הוולום</b><p>מהחלופה שנבחרה בהכרעה של תרגיל ב: קומות, גובה, שטחים וקווי בניין. אם לא נבחרה חלופה, מזינים את הפרמטרים ידנית.</p></div></li>
             <li><div><b>איך נקבע המקום</b><p>כתובת מתורגמת לקואורדינטות. כיוון החזית נקבע בידי האדריכל, כי הוא קובע את כל ניתוח השמש.</p></div></li>
             <li><div><b>מאיפה מגיעים השכנים</b><p>גבהי בניינים נשלפים מ-OpenStreetMap, ויש בהם פערים. בניין בלי נתון גובה מסומן כהערכה. אפשר להוסיף ולתקן שכנים ידנית.</p></div></li>
-            <li><div><b>מה לא מחובר</b><p>תצלום אווירי ו-street view דורשים מפתח של Google, ולכן אינם חלק מהכלי. מגרש ויתר שכבות ה-GIS העירוניות נכנסים ידנית.</p></div></li>
+            <li><div><b>מה לא מחובר</b><p>street view דורש מפתח של Google, ולכן אינו חלק מהכלי. התצלום האווירי שעל הקרקע של המודל מגיע מ-Esri. מגרש ויתר שכבות ה-GIS העירוניות נכנסים ידנית.</p></div></li>
           </ol>
         </div>
         <div class="step io" data-step="vol" data-label="וולום ומקום">
@@ -571,7 +582,7 @@
         </div>
       </section>
 
-      <!-- צומת 2 -->
+      <!-- תחנה 2 -->
       <section class="view flow" data-page="c" data-group="learn" data-id="site" data-title="כרטיס שטח" hidden>
         <h1>מה שקיים במגרש נאסף פעם אחת, ומקושר למודל.</h1>
         <div class="cbar" data-cbar></div>
@@ -602,7 +613,7 @@
         </div>
       </section>
 
-      <!-- צומת 3 -->
+      <!-- תחנה 3 -->
       <section class="view flow" data-page="c" data-group="understand" data-id="climate" data-title="סטטוטורי ואקלים" hidden>
         <h1>הכוחות על המגרש: מה מותר, ומה דוחף.</h1>
         <div class="cbar" data-cbar></div>
@@ -614,7 +625,7 @@
             <li class="out"><span>פלט</span>רוח, גשם וקרינה</li>
           </ol>
           <ol class="explain">
-            <li><div><b>סטטוטורי</b><p>הזכויות מגיעות ממפגש ב. נספח בינוי, הערות רמ"י ותנאים מוקדמים נכנסים ידנית.</p></div></li>
+            <li><div><b>סטטוטורי</b><p>הזכויות מגיעות מתרגיל ב. נספח בינוי, הערות רמ"י ותנאים מוקדמים נכנסים ידנית.</p></div></li>
             <li><div><b>מסלול שמש</b><p>מחושב בכלי עצמו לפי קואורדינטות, תאריך ושעה, בלי שירות חיצוני. הצל מוצג על המודל.</p></div></li>
             <li><div><b>שעות אור ישיר</b><p>לכל חזית של הוולום, עם חסימה בידי השכנים. החישוב בצעדים של רבע שעה.</p></div></li>
             <li><div><b>רוח, גשם וקרינה</b><p>נתוני עבר של שנה שלמה מ-Open-Meteo, לפי הקואורדינטות. הם מתארים אקלים, ולא תחזית.</p></div></li>
@@ -622,7 +633,7 @@
         </div>
         <div class="step io" data-step="stat" data-label="סטטוטורי">
           <div class="io-in"><h3>קלט</h3>
-            <p class="io-q">זכויות הבנייה, מקושרות ממפגש ב</p>
+            <p class="io-q">זכויות הבנייה, מקושרות מתרגיל ב</p>
             <div id="cRights"></div>
             <p class="io-q" style="margin-top:12px">נספח בינוי, תנאים מוקדמים והערות</p>
             <div class="dev" id="cStatF"></div>
@@ -655,7 +666,7 @@
         </div>
       </section>
 
-      <!-- צומת 4 -->
+      <!-- תחנה 4 -->
       <section class="view flow" data-page="c" data-group="understand" data-id="feasibility" data-title="בדיקת היתכנות" hidden>
         <h1>הבעיות מתגלות לפני השרטוט, לא בשלב ההיתר.</h1>
         <div class="cbar" data-cbar></div>
@@ -691,7 +702,7 @@
         </div>
       </section>
 
-      <!-- צומת 5 -->
+      <!-- תחנה 5 -->
       <section class="view flow" data-page="c" data-group="do" data-id="intent" data-title="כוונת העיצוב" hidden>
         <h1>הרעיון העיצובי הופך לשפה שאפשר ליישם.</h1>
         <div class="cbar" data-cbar></div>
@@ -723,7 +734,7 @@
         </div>
       </section>
 
-      <!-- צומת 6 -->
+      <!-- תחנה 6 -->
       <section class="view flow" data-page="c" data-group="do" data-id="export" data-title="מודל מוכן לייצוא" hidden>
         <h1>כל השכבות במודל אחד, שיוצא לתוכנות העבודה.</h1>
         <div class="cbar" data-cbar></div>
@@ -777,6 +788,7 @@
 <script src="assets/icons.js"></script>
 <script src="assets/prompts-a.js"></script>
 <script src="assets/prompts-b.js"></script>
+<script src="assets/qa.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/session-c.js"></script>
 <script type="module" src="assets/model3d.js"></script>

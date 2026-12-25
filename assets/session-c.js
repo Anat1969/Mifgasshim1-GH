@@ -1,4 +1,4 @@
-/* מפגש ג: מהחלופה הנבחרת למודל עבודה. נשען על הגשר window.APP שמוגדר ב-app.js. */
+/* תרגיל ג: מהחלופה הנבחרת למודל עבודה. נשען על הגשר window.APP שמוגדר ב-app.js. */
 (function () {
   "use strict";
   var APP = window.APP;
@@ -15,7 +15,7 @@
       date: "2026-12-21", hour: 9, wx: null, aerial: true, wiki: null, climDone: false, feasDone: false,
       intentText: "", keys: { style: [], mat: [], tone: "" }, intent: null, palette: [], expDone: false };
   }
-  /* שני מצבים: דוגמה (ממולאת מראש, על מגרש 633 מהדוגמה של מפגש ב) והדגמה חיה (הנתונים של המשתמש) */
+  /* שני מצבים: דוגמה (ממולאת מראש, על מגרש 633 מהדוגמה של תרגיל ב) והדגמה חיה (הנתונים של המשתמש) */
   var CMODE = APP.load("cmode", "example") === "live" ? "live" : "example";
   function ckey(m) { return (m || CMODE) === "live" ? "c1" : "c1ex"; }
   function DK(x) { return (CMODE === "live" ? "c:" : "ce:") + x; }
@@ -68,7 +68,7 @@
   function sunAt(dateStr, hour) { return has(C.lat) && has(C.lon) ? sunPos(localDate(dateStr, hour), C.lat, C.lon) : null; }
   function hh(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2); }
 
-  /* ---------- וולום: מהחלופה שנבחרה במפגש ב, או מהזנה ידנית ---------- */
+  /* ---------- וולום: מהחלופה שנבחרה בתרגיל ב, או מהזנה ידנית ---------- */
   function manualVol() {
     var m = C.man, W = +m.W, D = +m.D, fl = +m.floors, fp = +m.fp, flh = +m.flh || 3.2, sf = +m.sf || 0, ss = +m.ss || 0, sr = +m.sr || 0;
     if (!(W > 0 && D > 0 && fl > 0 && fp > 0)) return null;
@@ -175,7 +175,7 @@
   function placedOk() { return !!(C.placed && has(C.lat) && has(C.lon) && getVol()); }
   function bar() {
     var v = getVol(), t;
-    if (!v) t = "עוד אין וולום. מכריעים חלופה בהדגמה החיה של מפגש ב, או מזינים וולום ידנית בצומת 1.";
+    if (!v) t = "עוד אין וולום. מכריעים חלופה בהדגמה החיה של תרגיל ב, או מזינים וולום ידנית בתחנה \"הוולום במרחב\".";
     else {
       var f = C.feasDone ? feasCounts() : null;
       t = "<b>פרויקט:</b> " + (CMODE === "example" ? '<span class="demo-tag">דוגמה</span> ' : "") + (v.src !== "man" ? "מגרש " + esc(v.plotId) + ", חלופה " + esc(v.key) + " (" + esc(v.name) + ")" : "וולום ידני") + " · " + v.c.floors + " קומות · " + fmt(v.c.h) + " מ' · " + fmt(v.c.gross, 0) + ' מ"ר · ' + (C.addr ? esc(C.addr) : "בלי כתובת") +
@@ -206,15 +206,15 @@
   function renderVol() {
     var st = aVolState(), v = C.useMan ? null : APP.volume(CMODE), box = $("#cVol"), html = "";
     if (v && !v.none && !C.useMan) {
-      html = '<dl class="kv">' + [["מקור", "מפגש ב, " + (v.mode === "live" ? "הדגמה חיה" : "דוגמה, מגרש 633")], ["מגרש", v.plotId], ["חלופה", v.key + " · " + v.name], ["קומות", v.c.floors], ["גובה", fmt(v.c.h) + " מ'"], ['שטח כולל', fmt(v.c.gross, 0) + ' מ"ר'], ['יח"ד', v.c.units]]
+      html = '<dl class="kv">' + [["מקור", "תרגיל ב, " + (v.mode === "live" ? "הדגמה חיה" : "דוגמה, מגרש 633")], ["מגרש", v.plotId], ["חלופה", v.key + " · " + v.name], ["קומות", v.c.floors], ["גובה", fmt(v.c.h) + " מ'"], ['שטח כולל', fmt(v.c.gross, 0) + ' מ"ר'], ['יח"ד', v.c.units]]
         .map(function (r) { return "<div><dt>" + r[0] + "</dt><dd class=\"num\">" + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>" +
         '<div class="io-act"><button class="btn small" type="button" id="cUseMan">הזנה ידנית במקום</button></div>';
     } else {
-      html = (st === "none" ? '<p class="small bad">בחלופות של מפגש ב אין חלופה שעומדת בכל הדרישות.</p>' : (C.useMan ? "" : '<p class="small muted">לא נבחרה חלופה במפגש ב. <a href="#a/decide">להכרעה במפגש ב</a>, או הזנה ידנית:</p>')) +
+      html = (st === "none" ? '<p class="small bad">בחלופות של תרגיל ב אין חלופה שעומדת בכל הדרישות.</p>' : (C.useMan ? "" : '<p class="small muted">לא נבחרה חלופה בתרגיל ב. <a href="#a/decide">להכרעה בתרגיל ב</a>, או הזנה ידנית:</p>')) +
         '<div class="dev" id="cMan">' + [["W", 'רוחב המגרש, מ\''], ["D", "עומק המגרש, מ'"], ["floors", "קומות"], ["fp", 'שטח קומה, מ"ר'], ["flh", "גובה קומה, מ'"], ["sf", "קו בניין קדמי"], ["ss", "קו בניין צדדי"], ["sr", "קו בניין אחורי"],
           ["cov", "תכסית מרבית, %"], ["bp", "אחוזי בנייה, %"], ["maxFl", "קומות מרבי"], ["h", "גובה מרבי, מ'"], ["units", 'יח"ד מרבי']]
           .map(function (f) { return '<div><label>' + f[1] + '<input type="number" step="any" data-man="' + f[0] + '" value="' + esc(C.man[f[0]]) + '"></label></div>'; }).join("") + "</div>" +
-        (C.useMan ? "" : '<div class="io-act"><button class="btn small" type="button" id="cUseManGo">שימוש בנתונים האלה</button></div>') + (st === "ok" ? '<div class="io-act"><button class="btn small" type="button" id="cUseA">חזרה לחלופה של מפגש ב</button></div>' : "");
+        (C.useMan ? "" : '<div class="io-act"><button class="btn small" type="button" id="cUseManGo">שימוש בנתונים האלה</button></div>') + (st === "ok" ? '<div class="io-act"><button class="btn small" type="button" id="cUseA">חזרה לחלופה של תרגיל ב</button></div>' : "");
     }
     box.innerHTML = html;
   }
@@ -473,7 +473,7 @@
     if (has(C.app.maxH) || has(C.app.maxFl)) {
       var ok = (!has(C.app.maxH) || F.H <= C.app.maxH + eps) && (!has(C.app.maxFl) || c.floors <= C.app.maxFl);
       out.push({ n: "נספח בינוי", lim: [has(C.app.maxH) ? "גובה עד " + C.app.maxH + " מ'" : "", has(C.app.maxFl) ? "עד " + C.app.maxFl + " קומות" : ""].filter(Boolean).join(", "), val: ok ? "תואם" : "חורג", st: ok ? "g" : "r", note: ok ? "הוולום תואם את נספח הבינוי שהוזן" : "הוולום חורג מנספח הבינוי שהוזן" });
-    } else out.push({ n: "נספח בינוי", lim: "", val: "לא הוזן", st: "n", note: "אם קיים נספח, מזינים את גבולותיו בצומת 3" });
+    } else out.push({ n: "נספח בינוי", lim: "", val: "לא הוזן", st: "n", note: "אם קיים נספח, מזינים את גבולותיו בתחנה \"סטטוטורי ואקלים\"" });
     return out;
   }
   function feasCounts() { var ch = feasChecks(); return { g: ch.filter(function (x) { return x.st === "g"; }).length, y: ch.filter(function (x) { return x.st === "y"; }).length, r: ch.filter(function (x) { return x.st === "r"; }).length, n: ch.filter(function (x) { return x.st === "n"; }).length }; }
@@ -597,7 +597,7 @@
     var body = add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Body','Model',*,*,*,*," + ctx + ",$,.MODEL_VIEW.,$)");
     var uL = add("IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)"), uA = add("IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)"), uV = add("IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)"), uR = add("IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)");
     var units = add("IFCUNITASSIGNMENT((" + [uL, uA, uV, uR].join(",") + "))");
-    var proj = add("IFCPROJECT('" + guid() + "',$," + istr("פרויקט מפגש ג") + ",$,$,$,$,(" + ctx + ")," + units + ")");
+    var proj = add("IFCPROJECT('" + guid() + "',$," + istr("פרויקט תרגיל ג") + ",$,$,$,$,(" + ctx + ")," + units + ")");
     function place(rel, x, y, z) { return add("IFCLOCALPLACEMENT(" + (rel || "$") + "," + axis(x, y, z) + ")"); }
     function dms(deg) { var sg = deg < 0 ? -1 : 1, t = Math.round(Math.abs(deg) * 3600 * 1e6), d = Math.floor(t / 3600e6), m = Math.floor((t - d * 3600e6) / 60e6), sec = Math.floor((t - d * 3600e6 - m * 60e6) / 1e6), us = t - d * 3600e6 - m * 60e6 - sec * 1e6; return "(" + sg * d + "," + sg * m + "," + sg * sec + "," + sg * us + ")"; }
     var sitePl = place(null, 0, 0, 0), site = add("IFCSITE('" + guid() + "',$," + istr("אתר") + ",$,$," + sitePl + ",$,$,.ELEMENT.," + (has(C.lat) ? dms(C.lat) + "," + dms(C.lon) : "$,$") + ",$,$,$)");
@@ -752,7 +752,7 @@
   }
   function renderExp() {
     var v = getVol(), layers = [
-      ["גאומטריה", v ? "g" : "r", v ? v.c.floors + " קומות, וולום לפי " + (v.src === "a" ? "מפגש ב" : "הזנה ידנית") : "אין וולום"],
+      ["גאומטריה", v ? "g" : "r", v ? v.c.floors + " קומות, וולום לפי " + (v.src === "a" ? "תרגיל ב" : "הזנה ידנית") : "אין וולום"],
       ["סביבה", C.nb.length ? "g" : "y", C.nb.length ? C.nb.length + " שכנים" : "בלי שכנים"],
       ["מיקום גאוגרפי", has(C.lat) ? "g" : "y", has(C.lat) ? "הקואורדינטות בקובץ" : "בלי קואורדינטות"],
       ["שמש ורוח", C.climDone ? "g" : "y", C.climDone ? "נותחו, ונשמרים בנתוני הפרויקט" : "לא הורצו"],
@@ -769,17 +769,20 @@
   /* ---------- שלד: חיבור לניווט ---------- */
   function refresh() { paintBars(); paintPrompts(); APP.refresh(); }
   function mountVpc(v, step) {
-    var vp = $("#vpc"), id = step ? step.getAttribute("data-step") : "", slot = step && $('[data-slot="vpc"]', step);
+    /* כל הצעדים גלויים, ולכן המודל יושב בצעד היחיד בתחנה שיש בו מקום למודל */
+    var vp = $("#vpc"), slot = v && v.el ? $('[data-slot="vpc"]', v.el) : null; step = slot ? slot.closest(".step") : null;
+    var id = step ? step.getAttribute("data-step") : "";
     var ok = slot && ((id === "vol" && C.placed && getVol()) || (id === "clim" && C.climDone && getVol()));
     if (ok) { if (vp.parentNode !== slot) slot.appendChild(vp); } else if (vp.parentNode !== $("#vpcStore")) $("#vpcStore").appendChild(vp);
   }
   window.CTOOL = {
+    aerialState: function (st) { var m = $("#cAerialMsg"); if (m) m.textContent = st === "fail" ? "התצלום לא נטען. המודל מוצג בלי תצלום." : ""; },
     visible: function () { var h = $("#iso3dc"); return document.body.getAttribute("data-page") === "c" && !!h && h.offsetParent !== null; },
     scene: function () {
       var v = getVol(); if (!v) return null;
       var vols = volPrisms(v), nbs = nbList(v), ext = Math.max(v.W, v.D, volStats(v).H);
       nbs.forEach(function (b) { b.pts.forEach(function (p) { ext = Math.max(ext, Math.hypot(p[0], p[1])); }); });
-      var cur = $(".view:not([hidden]) .step:not([hidden])"), id = cur ? cur.getAttribute("data-step") : "";
+      var cur = $("#vpc").closest(".step"), id = cur ? cur.getAttribute("data-step") : "";
       return { plot: rectWorld(v, 0, 0, v.W, v.D), boxes: vols.map(function (p) { return { pts: p.pts, z0: p.z0, H: p.h - p.z0 }; }), nbs: nbs.map(function (b) { return { pts: b.pts, h: b.h, est: b.est }; }),
         radius: Math.max(40, Math.ceil(ext * 1.25 / 10) * 10), aerial: C.aerial !== false && has(C.lat), lat: has(C.lat) ? C.lat : null, lon: has(C.lon) ? C.lon : null, sun: id === "clim" || id === "vol" ? (id === "clim" ? sunAt(C.date, C.hour) : sunAt("2026-12-21", 9)) : null };
     }
@@ -851,7 +854,7 @@
     $("#cOsm").addEventListener("click", fetchOsm);
     $("#cNbAdd").addEventListener("click", function () { C.nb.push({ kind: "man", name: "שכן " + (C.nb.length + 1), h: 18, dist: 10, dir: 0, w: 20, d: 20 }); save(); renderNb(); refresh(); });
     $("#cPlace").addEventListener("click", function () {
-      if (!getVol()) { $("#cGeoMsg").textContent = "אין וולום. מכריעים חלופה במפגש ב, או מזינים וולום ידנית."; return; }
+      if (!getVol()) { $("#cGeoMsg").textContent = "אין וולום. מכריעים חלופה בתרגיל ב, או מזינים וולום ידנית."; return; }
       if (!has(C.lat)) { $("#cGeoMsg").textContent = "חסרים מיקום: כתובת או קואורדינטות."; return; }
       C.placed = true; save(); placeVerdict(); $("#cPlaceOut").hidden = false; refresh();
     });
