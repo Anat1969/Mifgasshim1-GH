@@ -365,7 +365,8 @@
       '<ol class="chain"><li><span>קלט</span><b>' + esc(BOOK.cin) + '</b></li><li class="out"><span>פלט</span><b>' + esc(BOOK.cout) + "</b></li></ol>" +
       (all ? "" : '<section><h2>שלבים שעוד לא סומנו</h2><ul class="miss">' + miss + "</ul></section>") +
       "<section><h2>כך זה נראה</h2>" + shot(BOOK.end, "התוצאה הסופית") +
-        (BOOK.prod ? '<p class="prod"><a class="btn bx" href="' + BOOK.prod[0] + '" target="_blank" rel="noopener">' + BOOK.prod[1] + "</a><span>" + BOOK.prod[2] + "</span></p>" : "") + "</section></article>";
+        (BOOK.prod ? '<p class="prod"><a class="btn bx" href="' + BOOK.prod[0] + '" target="_blank" rel="noopener">' + BOOK.prod[1] + "</a><span>" + BOOK.prod[2] + "</span></p>" : "") + "</section>" +
+      (BID === "a" && window.NEXT_HTML ? "<section>" + window.NEXT_HTML(esc) + "</section>" : "") + "</article>";
   }
   function status() {
     var d = count();
