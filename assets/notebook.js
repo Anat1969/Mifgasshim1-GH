@@ -322,7 +322,7 @@
   }
   function badHtml(list) { return '<ol class="bad">' + list.map(function (b) { return '<li><p class="prob">' + esc(b[0]) + '</p><p class="fix">' + esc(b[1]) + "</p></li>"; }).join("") + "</ol>"; }
   /* שאלות ותשובות: מקור אחד ב-assets/qa.js. השאלה מופיעה גם בשלב שבו היא עולה */
-  var QA = window.QA || [], QAT = { a: { 1: "kelim", 2: "safa", 5: "shita", 8: "mekomi" }, b: { 4: "kelim", 5: "shita", 6: "yeda" }, c: { 7: "kelim" } }[BID] || {};
+  var QA = window.QA || [], QAT = { a: { 1: "kelim", 2: "safa", 5: "shita", 7: "skira", 8: "mekomi" }, b: { 4: "kelim", 5: "shita", 6: "yeda" }, c: { 7: "kelim" } }[BID] || {};
   function qaOf(id) { for (var k = 0; k < QA.length; k++) if (QA[k].id === id) return QA[k]; }
   function qaBox(n) { var q = qaOf(QAT[n]); return q ? '<p class="qhere"><span>שאלה שעולה כאן</span><a class="btn" href="#shut-' + q.id + '">' + esc(q.q) + "</a></p>" : ""; }
   function qaBody(q) {
