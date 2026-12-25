@@ -844,6 +844,8 @@ body[data-cmode="example"] [data-only="clive"], body:not([data-cmode="example"])
 .ex-demo h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
 .ex-demo ol { margin: 0; padding-inline-start: 22px; font-size: 15px; line-height: 1.6; }
 .ex-demo li { margin-bottom: 4px; }
+.ex-kit { margin: 12px 0 0; font-size: 15px; line-height: 1.7; }
+.ex-kit a { color: var(--nav, #7a1f2e); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
 /* תרגיל א כשיחה: מה כותבים, ומה חוזר */
 .view.talk h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; }
