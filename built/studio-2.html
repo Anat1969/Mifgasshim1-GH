@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ניהול פרויקטים במשרד</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif; background: #f4f4f2; color: #1c1c1c; line-height: 1.5; }
+  header { background: #fff; border-bottom: 1px solid #ddd; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 20px; margin: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p.sub { margin: 0 0 16px; color: #555; }
+  a { color: #1a4f8a; }
+  button, .btn { font: inherit; background: #1c1c1c; color: #fff; border: 0; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.light, .btn.light { background: #e6e6e3; color: #1c1c1c; }
+  button.small { padding: 3px 9px; font-size: 13px; }
+  .card { background: #fff; border: 1px solid #ddd; padding: 16px; margin-bottom: 16px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid #e6e6e3; vertical-align: middle; }
+  th { font-size: 13px; color: #555; font-weight: 600; white-space: nowrap; }
+  td.num, th.num { white-space: nowrap; }
+  form.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+  label { display: block; font-size: 13px; color: #444; }
+  input, select { font: inherit; width: 100%; padding: 7px 8px; border: 1px solid #bbb; background: #fff; margin-top: 3px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+  .facts div { min-width: 120px; }
+  .facts dt { font-size: 13px; color: #555; }
+  .facts dd { margin: 0; font-size: 18px; font-weight: 600; }
+  .msg { padding: 8px 12px; margin: 0 0 12px; background: #fdeaea; color: #8a1a1a; border: 1px solid #e3b3b3; }
+  .msg.ok { background: #e8f5ea; color: #1d5a2a; border-color: #b5d9bb; }
+  .empty { color: #777; margin: 0; }
+  .tl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+  .tl i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .tl.green { color: #1d6b2f; } .tl.green i { background: #2e9e48; }
+  .tl.yellow { color: #7a5a00; } .tl.yellow i { background: #e6b800; }
+  .tl.red { color: #a31919; } .tl.red i { background: #d42a2a; }
+  .neg { color: #a31919; font-weight: 600; }
+  @media (max-width: 600px) { main { padding: 12px; } header { padding: 10px 12px; } th, td { padding: 6px 6px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ניהול פרויקטים במשרד</h1>
+  <nav>
+    <a class="btn light" href="#projects">רשימת פרויקטים</a>
+    <button type="button" class="light" id="reloadSample">טעינת הדוגמה מחדש</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "studio-projects-tool";
+  var STAGE_STATUS = ["לא התחיל", "בתהליך", "נסגר"];
+  var COST_TYPES = ["שעות צוות", "יועץ", "הוצאה ישירה"];
+  var PROJECT_STATUS = ["פעיל", "בהמתנה", "הסתיים"];
+
+  function sampleData() {
+    return {
+      projects: [{ id: "p1", name: "בית פרטי", client: "משפחת לוי", status: "פעיל", fee: 180000 }],
+      stages: [
+        { id: "s1", projectId: "p1", name: "תכנון", budget: 90000, status: "נסגר" },
+        { id: "s2", projectId: "p1", name: "היתר", budget: 30000, status: "נסגר" },
+        { id: "s3", projectId: "p1", name: "ליווי ביצוע", budget: 50000, status: "בתהליך" },
+        { id: "s4", projectId: "p1", name: "סגירה ומסירה", budget: 10000, status: "לא התחיל" }
+      ],
+      pros: [
+        { id: "r1", name: "אדריכלית המשרד", role: "אדריכלית", rate: 250 },
+        { id: "r2", name: "יועץ קונסטרוקציה", role: "יועץ", rate: 350 }
+      ],
+      costs: [
+        { id: "c1", projectId: "p1", stageId: "s1", proId: "r1", date: "2026-03-31", amount: 70000, type: "שעות צוות" },
+        { id: "c2", projectId: "p1", stageId: "s1", proId: "r2", date: "2026-04-30", amount: 28000, type: "יועץ" },
+        { id: "c3", projectId: "p1", stageId: "s2", proId: "r1", date: "2026-07-31", amount: 30000, type: "שעות צוות" },
+        { id: "c4", projectId: "p1", stageId: "s3", proId: "r1", date: "2026-10-31", amount: 22000, type: "שעות צוות" },
+        { id: "c5", projectId: "p1", stageId: "s3", proId: "r2", date: "2026-11-30", amount: 14000, type: "יועץ" }
+      ]
+    };
+  }
+
+  /* ---------- שמירה ---------- */
+  function normalize(d) {
+    if (!d || typeof d !== "object") return sampleData();
+    ["projects", "stages", "pros", "costs"].forEach(function (k) { if (!Array.isArray(d[k])) d[k] = []; });
+    return d;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) {}
+    var d = sampleData();
+    save(d);
+    return d;
+  }
+  function save(d) {
+    try { localStorage.setItem(KEY, JSON.stringify(d || data)); } catch (e) {}
+  }
+  var data = load();
+  var flash = null;
+  var keep = null; /* ערכי הטופס שנדחה, כדי שלא יימחקו */
+
+  /* ---------- עזר ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(n) { return Math.round(Number(n) || 0).toLocaleString("en-US") + " ש\"ח"; }
+  function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function today() {
+    var t = new Date();
+    return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  }
+  function showDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? m[3] + "/" + m[2] + "/" + m[1] : esc(iso);
+  }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function stagesOf(pid) { return data.stages.filter(function (s) { return s.projectId === pid; }); }
+  function costsOf(pid) { return data.costs.filter(function (c) { return c.projectId === pid; }); }
+  function budgetOf(pid) { return stagesOf(pid).reduce(function (a, s) { return a + (Number(s.budget) || 0); }, 0); }
+  /* ---------- חישובים ---------- */
+  var LIGHT_NAME = { green: "ירוק", yellow: "צהוב", red: "אדום" };
+  var LIGHT_RANK = { green: 0, yellow: 1, red: 2 };
+  function pct(u) { return isFinite(u) ? Math.round(u * 100) + "%" : "אין תקציב"; }
+  function lightHtml(l) { return '<span class="tl ' + l + '" data-light="' + l + '"><i></i>' + LIGHT_NAME[l] + "</span>"; }
+  function moneyBal(n) { return n < 0 ? '<span class="neg">' + money(n) + "</span>" : money(n); }
+  function stageCalc(s) {
+    var budget = Number(s.budget) || 0;
+    var actual = data.costs.reduce(function (a, c) { return c.stageId === s.id ? a + (Number(c.amount) || 0) : a; }, 0);
+    var util = budget > 0 ? actual / budget : (actual > 0 ? Infinity : 0);
+    var light;
+    if (util > 1) light = "red";                      /* אדום מעל 100% */
+    else if (s.status === "נסגר") light = "green";    /* נסגר בלי לחרוג */
+    else if (util > 0.8) light = "yellow";            /* מעל 80% והשלב עוד פתוח */
+    else light = "green";                             /* עד 80% */
+    return { budget: budget, actual: actual, util: util, balance: budget - actual, light: light };
+  }
+  function projectCalc(pid) {
+    var budget = 0, actual = 0, light = "green", worst = null;
+    stagesOf(pid).forEach(function (s) {
+      var c = stageCalc(s);
+      budget += c.budget; actual += c.actual;
+      if (LIGHT_RANK[c.light] > LIGHT_RANK[light]) light = c.light;
+      var over = c.actual - c.budget;
+      if (over > 0 && (!worst || over > worst.over)) worst = { name: s.name, over: over };
+    });
+    var util = budget > 0 ? actual / budget : (actual > 0 ? Infinity : 0);
+    return { budget: budget, actual: actual, util: util, light: light, worst: worst };
+  }
+
+  function options(list, sel) {
+    return list.map(function (o) { return '<option' + (o === sel ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("");
+  }
+  function flashHtml() {
+    if (!flash) return "";
+    var h = '<p class="msg' + (flash.ok ? " ok" : "") + '" role="alert">' + esc(flash.text) + "</p>";
+    flash = null;
+    return h;
+  }
+
+  /* ---------- מסך 1: רשימת פרויקטים ---------- */
+  function viewProjects() {
+    var rows = data.projects.map(function (p) {
+      var pc = projectCalc(p.id);
+      return "<tr><td><a href=\"#project/" + esc(p.id) + "\">" + esc(p.name) + "</a></td><td>" + esc(p.client) + "</td><td>" + esc(p.status) +
+        '</td><td class="num">' + money(p.fee) + '</td><td class="num">' + money(pc.budget) + '</td><td class="num">' + money(pc.actual) +
+        '</td><td class="num">' + pct(pc.util) + "</td><td>" + lightHtml(pc.light) + "</td></tr>";
+    }).join("");
+    var pros = data.pros.map(function (r) {
+      return "<tr><td>" + esc(r.name) + "</td><td>" + esc(r.role) + '</td><td class="num">' + money(r.rate) + "</td></tr>";
+    }).join("");
+    return flashHtml() +
+      "<h2>רשימת פרויקטים</h2><p class=\"sub\">לחיצה על שם פרויקט פותחת את הדף שלו.</p>" +
+      '<div class="card scroll">' + (rows ?
+        "<table id=\"projectsTable\"><thead><tr><th>שם</th><th>מזמין</th><th>סטטוס</th><th class=\"num\">שכר טרחה מאושר</th><th class=\"num\">סך התקציב</th><th class=\"num\">סך הביצוע</th><th class=\"num\">ניצול</th><th>רמזור</th></tr></thead><tbody>" + rows + "</tbody></table>"
+        : '<p class="empty">אין עדיין פרויקטים.</p>') + "</div>" +
+      "<h3>פרויקט חדש</h3>" +
+      '<div class="card"><form class="grid" id="addProject">' +
+      '<label>שם<input name="name" required></label>' +
+      '<label>מזמין<input name="client"></label>' +
+      "<label>סטטוס<select name=\"status\">" + options(PROJECT_STATUS) + "</select></label>" +
+      '<label>שכר טרחה מאושר (ש"ח)<input name="fee" type="number" min="0" step="1" required></label>' +
+      '<div><button type="submit">הוספת פרויקט</button></div></form></div>' +
+      "<h3>אנשי מקצוע</h3>" +
+      '<div class="card scroll">' + (pros ?
+        "<table id=\"prosTable\"><thead><tr><th>שם</th><th>תפקיד</th><th class=\"num\">תעריף לשעה</th></tr></thead><tbody>" + pros + "</tbody></table>"
+        : '<p class="empty">אין עדיין אנשי מקצוע.</p>') + "</div>" +
+      '<div class="card"><form class="grid" id="addPro">' +
+      '<label>שם<input name="name" required></label>' +
+      '<label>תפקיד<input name="role"></label>' +
+      '<label>תעריף לשעה (ש"ח)<input name="rate" type="number" min="0" step="1" required></label>' +
+      '<div><button type="submit">הוספת איש מקצוע</button></div></form></div>';
+  }
+
+  /* ---------- מסך 2: דף פרויקט ---------- */
+  function viewProject(pid) {
+    var p = byId(data.projects, pid);
+    if (!p) return '<p class="msg">הפרויקט לא נמצא.</p><a class="btn light" href="#projects">חזרה לרשימה</a>';
+    var stages = stagesOf(pid);
+    var pc = projectCalc(pid);
+    var rows = stages.map(function (s) {
+      var c = stageCalc(s);
+      return '<tr data-stage="' + esc(s.name) + '"><td>' + esc(s.name) + '</td><td class="num">' + money(c.budget) + '</td><td class="num">' + money(c.actual) +
+        '</td><td class="num" data-util>' + pct(c.util) + '</td><td class="num">' + moneyBal(c.balance) + "</td><td>" + lightHtml(c.light) + "</td><td>" +
+        '<select data-stage-status="' + esc(s.id) + '" aria-label="סטטוס השלב ' + esc(s.name) + '">' + options(STAGE_STATUS, s.status) + "</select></td></tr>";
+    }).join("");
+    var costs = costsOf(pid).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var costRows = costs.map(function (c) {
+      var s = byId(data.stages, c.stageId), r = byId(data.pros, c.proId);
+      return "<tr><td class=\"num\">" + showDate(c.date) + "</td><td>" + esc(s ? s.name : "ללא שלב") + "</td><td>" + esc(c.type) + "</td><td>" + esc(r ? r.name : "") +
+        '</td><td class="num">' + money(c.amount) + '</td><td><button type="button" class="light small" data-del-cost="' + esc(c.id) + '">מחיקה</button></td></tr>';
+    }).join("");
+    return flashHtml() +
+      "<h2>" + esc(p.name) + "</h2><p class=\"sub\"><a href=\"#projects\">רשימת פרויקטים</a></p>" +
+      '<div class="card"><dl class="facts">' +
+      "<div><dt>מזמין</dt><dd>" + esc(p.client || "") + "</dd></div>" +
+      "<div><dt>סטטוס</dt><dd>" + esc(p.status) + "</dd></div>" +
+      "<div><dt>שכר טרחה מאושר</dt><dd>" + money(p.fee) + "</dd></div>" +
+      "</dl></div>" +
+      '<div class="card" id="projectSummary"><dl class="facts">' +
+      "<div><dt>סך התקציב</dt><dd id=\"projectBudget\">" + money(pc.budget) + "</dd></div>" +
+      "<div><dt>סך הביצוע</dt><dd id=\"projectActual\">" + money(pc.actual) + "</dd></div>" +
+      "<div><dt>ניצול כולל</dt><dd id=\"projectUtil\">" + pct(pc.util) + "</dd></div>" +
+      "<div><dt>רמזור הפרויקט</dt><dd id=\"projectLight\">" + lightHtml(pc.light) + "</dd></div>" +
+      "<div><dt>השלב שחורג הכי הרבה</dt><dd id=\"projectWorst\">" + (pc.worst ? esc(pc.worst.name) + ", חריגה של " + money(pc.worst.over) : "אין שלב שחורג") + "</dd></div>" +
+      "</dl></div>" +
+      "<h3>שלבים</h3>" +
+      '<div class="card scroll">' + (rows ?
+        "<table id=\"stagesTable\"><thead><tr><th>שלב</th><th class=\"num\">תקציב</th><th class=\"num\">עלות בפועל</th><th class=\"num\">ניצול</th><th class=\"num\">יתרה</th><th>רמזור</th><th>סטטוס</th></tr></thead><tbody>" + rows + "</tbody></table>"
+        : '<p class="empty">אין עדיין שלבים.</p>') + "</div>" +
+      '<div class="card"><form class="grid" id="addStage">' +
+      '<label>שם השלב<input name="name" required></label>' +
+      '<label>תקציב (ש"ח)<input name="budget" type="number" min="0" step="1" required></label>' +
+      "<label>סטטוס<select name=\"status\">" + options(STAGE_STATUS) + "</select></label>" +
+      '<div><button type="submit">הוספת שלב</button></div></form></div>' +
+      "<h3>עלויות</h3>" +
+      '<p><a class="btn" id="toCost" href="#cost/' + esc(pid) + '">הוספת עלות</a></p>' +
+      '<div class="card scroll">' + (costRows ?
+        "<table id=\"costsTable\"><thead><tr><th>תאריך</th><th>שלב</th><th>סוג</th><th>איש מקצוע</th><th class=\"num\">סכום</th><th></th></tr></thead><tbody>" + costRows + "</tbody></table>"
+        : '<p class="empty">עדיין לא נרשמו עלויות.</p>') + "</div>";
+  }
+
+  /* ---------- מסך 3: טופס הוספת עלות ---------- */
+  function viewCost(pid) {
+    var p = byId(data.projects, pid);
+    if (!p) return '<p class="msg">הפרויקט לא נמצא.</p><a class="btn light" href="#projects">חזרה לרשימה</a>';
+    var k = keep || {}; keep = null;
+    var stageOpts = '<option value="">בחירת שלב</option>' + stagesOf(pid).map(function (s) {
+      return '<option value="' + esc(s.id) + '"' + (k.stageId === s.id ? " selected" : "") + ">" + esc(s.name) + "</option>";
+    }).join("");
+    var proOpts = '<option value="">בחירת איש מקצוע</option>' + data.pros.map(function (r) {
+      return '<option value="' + esc(r.id) + '"' + (k.proId === r.id ? " selected" : "") + ">" + esc(r.name) + (r.role ? " (" + esc(r.role) + ")" : "") + "</option>";
+    }).join("");
+    return flashHtml() +
+      "<h2>הוספת עלות</h2><p class=\"sub\">פרויקט: <a href=\"#project/" + esc(pid) + "\">" + esc(p.name) + "</a></p>" +
+      '<div class="card"><form class="grid" id="addCost" novalidate>' +
+      '<label>תאריך<input name="date" type="date" value="' + esc(k.date || today()) + '"></label>' +
+      '<label>סכום (ש"ח)<input name="amount" type="number" min="0" step="1" value="' + esc(k.amount || "") + '"></label>' +
+      "<label>סוג<select name=\"type\">" + options(COST_TYPES, k.type) + "</select></label>" +
+      "<label>שלב<select name=\"stageId\">" + stageOpts + "</select></label>" +
+      "<label>איש מקצוע<select name=\"proId\">" + proOpts + "</select></label>" +
+      '<div><button type="submit">שמירת העלות</button> <a class="btn light" href="#project/' + esc(pid) + '">ביטול</a></div>' +
+      "</form></div>";
+  }
+
+  /* ---------- ניווט ---------- */
+  function route() {
+    var h = (location.hash || "#projects").slice(1).split("/");
+    var app = document.getElementById("app");
+    if (h[0] === "project") app.innerHTML = viewProject(decodeURIComponent(h[1] || ""));
+    else if (h[0] === "cost") app.innerHTML = viewCost(decodeURIComponent(h[1] || ""));
+    else app.innerHTML = viewProjects();
+    window.scrollTo(0, 0);
+  }
+  function currentPid() { return decodeURIComponent(((location.hash || "").slice(1).split("/")[1]) || ""); }
+
+  /* ---------- פעולות ---------- */
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    e.preventDefault();
+    var v = {};
+    Array.prototype.forEach.call(f.elements, function (el) { if (el.name) v[el.name] = el.value.trim(); });
+
+    if (f.id === "addProject") {
+      if (!v.name) return;
+      data.projects.push({ id: uid("p"), name: v.name, client: v.client, status: v.status, fee: Number(v.fee) || 0 });
+      save(); flash = { ok: true, text: "הפרויקט נוסף." }; route();
+    } else if (f.id === "addPro") {
+      if (!v.name) return;
+      data.pros.push({ id: uid("r"), name: v.name, role: v.role, rate: Number(v.rate) || 0 });
+      save(); flash = { ok: true, text: "איש המקצוע נוסף." }; route();
+    } else if (f.id === "addStage") {
+      if (!v.name) return;
+      data.stages.push({ id: uid("s"), projectId: currentPid(), name: v.name, budget: Number(v.budget) || 0, status: v.status });
+      save(); flash = { ok: true, text: "השלב נוסף." }; route();
+    } else if (f.id === "addCost") {
+      var pid = currentPid();
+      var amount = Number(v.amount);
+      if (!v.date) { flash = { text: "העלות לא נשמרה: חסר תאריך." }; keep = v; route(); return; }
+      if (!v.amount || !(amount > 0)) { flash = { text: "העלות לא נשמרה: יש להזין סכום גדול מאפס." }; keep = v; route(); return; }
+      if (!v.stageId || !byId(data.stages, v.stageId)) {
+        flash = { text: "העלות לא נשמרה: לא נבחר שלב. כל עלות חייבת להיות משויכת לשלב אחד, אחרת אי אפשר לחשב את הניצול של השלב מול התקציב שלו." };
+        keep = v; route(); return;
+      }
+      if (!v.proId || !byId(data.pros, v.proId)) {
+        flash = { text: "העלות לא נשמרה: לא נבחר איש מקצוע. כל עלות משויכת לאיש מקצוע אחד." + (data.pros.length ? "" : " אפשר להוסיף איש מקצוע במסך רשימת הפרויקטים.") };
+        keep = v; route(); return;
+      }
+      data.costs.push({ id: uid("c"), projectId: pid, stageId: v.stageId, proId: v.proId, date: v.date, amount: amount, type: v.type });
+      save(); flash = { ok: true, text: "העלות נשמרה." };
+      location.hash = "#project/" + pid;
+    }
+  });
+
+  document.addEventListener("change", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-stage-status");
+    if (id) { var s = byId(data.stages, id); if (s) { s.status = e.target.value; save(); route(); } }
+  });
+
+  document.addEventListener("click", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-del-cost");
+    if (id) {
+      data.costs = data.costs.filter(function (c) { return c.id !== id; });
+      save(); route();
+    }
+  });
+
+  document.getElementById("reloadSample").addEventListener("click", function () {
+    if (!confirm("הפעולה מוחקת את כל מה שנשמר בדפדפן וטוענת את הדוגמה. להמשיך?")) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    data = sampleData();
+    save();
+    flash = { ok: true, text: "הדוגמה נטענה מחדש." };
+    if (location.hash === "#projects") route(); else location.hash = "#projects";
+  });
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

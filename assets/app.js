@@ -187,34 +187,88 @@
     return '<p class="verdict"><b class="bad">התכנון חרג ב-8,000 ש"ח.</b> הפרויקט כולו ניצל 91% מהתקציב.</p><div class="bars">' + rows + "</div>" +
       '<div class="legend"><span>הקו הדק: 80% מהתקציב</span><span>הקו הכהה: 100% מהתקציב</span><span><i class="dot g"></i>בתקציב</span><span><i class="dot r"></i>מעל 100%</span></div>';
   }
+  /* תרגיל א כשיחה מול הבינה: מה כותבים, איפה, ומה חוזר. התוכן ב-talk-a.js, prompts-a.js ו-exercises.js */
+  var TALK = window.TALK_A || { think: [], build: [], project: "" };
+  var B_ST = [["n1", "מה בונים, ומה זה ישויות"], ["n2", "פותחים פרויקט ב-Claude"], ["n3", "חושבים: שלוש שאלות"], ["n4", "בונים 1: המסכים"], ["n5", "בונים 2: חישובים ורמזור"], ["n6", "בונים 3: גרף וסקירה שבועית"], ["materials", "הכלי שנבנה, ומה הלאה"]];
+  /* תשובה של הבינה: שורות עם קו מפריד הופכות לטבלה, והשאר לשורות */
+  function ansHtml(t) {
+    var out = "", rows = [];
+    function flush() { if (!rows.length) return; out += '<div class="nx-scroll"><table class="ans-t"><thead><tr>' + rows[0].map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.slice(1).map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>"; rows = []; }
+    String(t).split("\n").forEach(function (l) {
+      if (l.indexOf(" | ") !== -1) { rows.push(l.split(" | ")); return; }
+      flush(); if (l.trim()) out += "<p>" + lines(esc(l)) + "</p>";
+    });
+    flush(); return out;
+  }
+  function olHtml(l, cls) { return '<ol class="' + (cls || "do") + '">' + l.map(function (x) { return "<li>" + lines(esc(x)) + "</li>"; }).join("") + "</ol>"; }
+  /* תור אחד בשיחה: מה כותבים, ומה חוזר */
+  function turnHtml(n, title, where, prompt, back, isQuote) {
+    return '<div class="turn"><h2 class="turn-t"><span class="n">' + n + "</span>" + esc(title) + "</h2>" +
+      '<div class="turn-me"><p class="turn-who">את כותבת</p><div class="prompt" data-where="' + where + '" data-label="' + esc(title) + '"><pre>' + esc(prompt) + "</pre></div></div>" +
+      '<div class="turn-ai"><p class="turn-who">' + (where === "code" ? "Claude Code עונה" : "Claude עונה") + (isQuote ? ' <span class="demo-tag">התשובה שהתקבלה בהרצה</span>' : ' <span class="demo-tag">תיאור, לא ציטוט</span>') + "</p>" + back + "</div></div>";
+  }
+  function entMap() {
+    function box(n, x, e) { return '<div class="ent"><b>' + n + "</b><span>" + x + '</span><i>' + e + "</i></div>"; }
+    function link(t) { return '<div class="ent-link">' + t + "</div>"; }
+    return '<div class="ent-map" role="img" aria-label="חמש הישויות והקשרים ביניהן">' +
+      box("פרויקט", "עבודה שהמשרד קיבל", "בית פרטי") + link("מתחלק ל") +
+      box("שלב", "חלק מהפרויקט", "תכנון") + link("ולכל שלב יש") +
+      box("תקציב", "כמה מותר להוציא", '90,000 ש"ח') + link("ועל השלב נרשמת") +
+      box("עלות", "כסף או שעות שיצאו", '2,500 ש"ח') + link("על שם") +
+      box("איש מקצוע", "מי שעשה את העבודה", "אדריכלית המשרד") + "</div>";
+  }
+  function procHtml() {
+    return '<ol class="proc">' + TALK.build.map(function (b, i) {
+      return '<li><a href="#b/' + b.id + '"><img src="' + b.img + '" alt="" loading="lazy"><b>פרומפט ' + (i + 1) + "</b><span>" + esc(b.get) + "</span></a></li>";
+    }).join("") + "</ol>";
+  }
+  function thinkTurns() { return TALK.think.map(function (t, i) { return turnHtml(i + 1, t.t, "chat", t.p, ansHtml(t.a) + '<p class="take"><b>מה לוקחים מכאן:</b> ' + lines(esc(t.take)) + "</p>", true); }).join(""); }
+  function buildBack(b) {
+    return "<p>" + lines(esc(b.ans)) + '</p><p class="turn-sub">מה רואים כשפותחים את הקובץ</p>' + olHtml(b.see, "see") +
+      '<a class="shot" href="' + b.file + '" target="_blank" rel="noopener"><img src="' + b.img + '" alt="צילום של הכלי אחרי הצעד הזה" loading="lazy"></a>' +
+      '<p><a class="btn go" href="' + b.file + '" target="_blank" rel="noopener">פתיחת הכלי, כמו שיצא אחרי הפרומפט הזה</a></p>';
+  }
   function buildB() {
-    var html = NODES.map(function (n, i) {
-      var k = "b/" + n.id;
-      return '<section class="view flow" data-page="b" data-group="' + n.g + '" data-id="' + n.id + '" data-title="' + esc(n.t) + '" hidden>' +
-        "<h1>" + esc(n.t) + "</h1>" +
-        '<div class="step" data-step="explain" data-label="ההסבר"><p class="what">' + rich(n.lead) + "</p></div>" +
-        '<div class="step io" data-step="prompt" data-label="פרומפט">' +
-          '<div class="io-in"><h3>קלט</h3><p class="io-q">הפרומפט לבינה</p><div class="prompt" data-label="פרומפט לתחנה ' + (i + 1) + '"><pre>' + esc(n.prompt) + '</pre></div>' +
-          '<div class="io-act"><button class="btn dark" type="button" data-reveal>מה אמור לצאת</button></div></div>' +
-          '<div class="io-out"><h3>פלט</h3><div data-revealed' + (visited.indexOf(k + ":prompt") === -1 ? " hidden" : "") + '><p class="io-q">דבר אחד שעובד</p><p class="big">' + rich(n.works) + "</p></div></div>" +
-        "</div>" +
-        '<div class="step io" data-step="ask" data-label="שאלה לבינה">' +
-          '<div class="io-in"><h3>קלט</h3><p class="io-q">שאלה אחת לבינה</p><p class="big">' + esc(n.ask) + "</p>" +
-          '<div class="io-act"><button class="btn dark" type="button" data-reveal>כתיבת התשובה</button></div></div>' +
-          '<div class="io-out"><h3>פלט</h3><div data-revealed' + (visited.indexOf(k + ":ask") === -1 ? " hidden" : "") + '><p class="io-q">התשובה שקיבלתי, נשמרת בדפדפן הזה</p><textarea data-note="' + k + '" rows="6" aria-label="התשובה שקיבלתי">' + esc(notes[k] || "") + "</textarea></div></div>" +
-        "</div>" +
-        (n.id === "n4" || n.id === "n5" ? '<div class="step io ex" data-step="example" data-label="דוגמה">' +
-          '<div class="io-in"><h3>קלט</h3><p class="io-q">פרויקט לדוגמה <span class="demo-tag">דוגמה · בדיוני</span></p><p>תקציב משרד לבית פרטי. שכר טרחה מאושר: <b>180,000 ש"ח</b>. העלויות הן של המשרד בלבד.</p>' +
-          '<div class="io-act"><button class="btn dark" type="button" data-reveal>תקציב מול ביצוע</button></div></div>' +
-          '<div class="io-out"><h3>פלט</h3><div data-revealed' + (visited.indexOf(k + ":example") === -1 ? " hidden" : "") + ">" + barsHTML() + "</div></div></div>" : "") +
-        "</section>";
-    }).join("");
-    html += '<section class="view" data-page="b" data-group="do" data-id="materials" data-title="פרומפטים לגרסה ראשונה" hidden>' +
-      "<h1>שלושה פרומפטים בונים את הגרסה הראשונה של הכלי.</h1>" +
-      '<p class="what">אחד לכל שלב. <mark>כל פרומפט נבדק על פרויקט הדוגמה לפני שממשיכים.</mark></p>' +
-      MVP.map(function (m, i) { return '<div class="prompt" data-where="html" data-label="' + (i + 1) + ". " + esc(m.t) + '"><pre>' + esc(m.x) + "</pre></div>"; }).join("") +
-      '<div class="warn">במסמך המקור הופיעו רק הכותרות של שלושת הפרומפטים. הנוסח כאן הוא הצעה. הוא הורץ כלשונו ב-25.12.2026, והתוצאה מוצגת <a href="built/studio.html" target="_blank" rel="noopener">כאן</a>, כמו שיצאה.</div>' +
-      "</section>";
+    var GR = { n1: "learn", n2: "learn", n3: "understand", n4: "understand" }; /* רק כדי להפנות כתובות ישנות */
+    function sec(id, title, body) { return '<section class="view talk" data-page="b" data-group="' + (GR[id] || "do") + '" data-id="' + id + '" data-title="' + esc(title) + '" hidden>' + body + "</section>"; }
+    var T = {}; B_ST.forEach(function (x) { T[x[0]] = x[1]; });
+    var html = sec("n1", T.n1, "<h1>בונים כלי קטן אחד, והבינה צריכה לדעת מה הוא זוכר.</h1>" +
+      '<p class="what"><mark>ישות היא סוג של דבר שהמשרד רושם.</mark> כמו מגירה בארון התיקים, או לשונית ב-Excel.</p>' +
+      '<table class="ans-t words"><thead><tr><th>המילה</th><th>מה זה, בפשטות</th><th>דוגמה</th></tr></thead><tbody>' +
+      "<tr><th>ישות</th><td>סוג של דבר שרושמים. כמו לשונית ב-Excel.</td><td>פרויקט</td></tr>" +
+      "<tr><th>שדה</th><td>פרט שרושמים על כל דבר כזה. כמו עמודה.</td><td>שם, מזמין, שכר טרחה</td></tr>" +
+      '<tr><th>רשומה</th><td>דבר אחד מסוים. כמו שורה.</td><td>בית פרטי, 180,000 ש"ח</td></tr></tbody></table>' +
+      "<h2>חמש הישויות של הכלי, ואיך הן מתחברות</h2>" + entMap() +
+      '<p class="what">למה מתחילים מזה: <b>הבינה בונה את מה שמגדירים לה.</b> חמש מילים ברורות נותנות כלי ברור.</p>' +
+      "<h2>תהליך הבנייה: שלושה פרומפטים, ואחרי כל אחד כלי שעובד</h2>" + procHtml() +
+      '<p class="what">זו גרסה ראשונה וקטנה, <b>MVP</b>: הדבר הקטן ביותר שכבר עובד. אחר כך משדרגים, לפי מה שהמשרד צריך.</p>');
+    html += sec("n2", T.n2, "<h1>קודם פותחים פרויקט ב-Claude, ורק אחר כך בונים.</h1>" +
+      '<p class="what"><mark>פרויקט ב-Claude הוא תיקייה של שיחות.</mark> ההוראות והקבצים נשארים בו, ולא צריך להסביר מחדש בכל שיחה.</p>' +
+      "<h2>מה עושים</h2>" + olHtml(["נכנסים ל-claude.ai, ומתחברים.", "בתפריט שבצד בוחרים בפרויקטים (Projects), ויוצרים פרויקט חדש.", "נותנים לו שם: ניהול הסטודיו.", "בהוראות של הפרויקט מדביקים את הנוסח שלמטה.", "אם יש קבצים, מעלים אותם לפרויקט: רשימת הפרויקטים במשרד, או טבלת תקציב.", "פותחים שיחה חדשה בתוך הפרויקט. שם שואלים את שלוש השאלות של התחנה הבאה."]) +
+      '<div class="prompt" data-where="proj" data-label="הוראות הפרויקט"><pre>' + esc(TALK.project) + "</pre></div>" +
+      "<h2>איפה עושים מה</h2>" +
+      '<table class="ans-t words"><thead><tr><th>איפה</th><th>מה עושים שם</th><th>מה מקבלים</th></tr></thead><tbody>' +
+      "<tr><th>Claude, בתוך הפרויקט</th><td>חושבים ומתכננים: שואלים, ומקבלים תשובה במילים.</td><td>החלטות: מה הכלי זוכר, אילו שלבים, ומתי אדום.</td></tr>" +
+      "<tr><th>Claude Code</th><td>בונים: כותבים פרומפט, והוא כותב את הקובץ בעצמו.</td><td>קובץ שנפתח בדפדפן.</td></tr></tbody></table>" +
+      '<div class="warn">שמות הכפתורים ב-Claude משתנים מדי פעם, ולכן הצעדים מנוסחים לפי מה שצריך לקרות. נוסח ההוראות הוא הצעה, ולא נבדק בהרצה.</div>');
+    html += sec("n3", T.n3, "<h1>שלוש שאלות ל-Claude מחליטות מה הכלי יחזיק.</h1>" +
+      '<p class="what"><mark>שואלים באותה שיחה, אחת אחרי השנייה.</mark> מעתיקים, מדביקים, שולחים, וקוראים את התשובה.</p>' + thinkTurns() +
+      '<div class="warn">התשובות כאן התקבלו בהרצה אחת. אצלך הניסוח יהיה שונה, וזה בסדר: שלבי הבנייה לא תלויים בתשובה המדויקת.</div>');
+    TALK.build.forEach(function (b, i) {
+      var m = MVP[i] || { x: "" }, first = i === 0;
+      html += sec(b.id, T[b.id], "<h1>" + (first ? "פרומפט אחד ב-Claude Code, ויש כלי שנפתח במחשב." : i === 1 ? "הפרומפט השני מלמד את הכלי לחשב, ולהתריע." : "הפרומפט השלישי משלים את הגרסה הראשונה.") + "</h1>" +
+        '<p class="what"><mark>' + esc(b.get) + "</mark></p><h2>מה עושים</h2>" +
+        olHtml((first ? ["יוצרים במחשב תיקייה ריקה, בשם: ניהול הסטודיו.", "פותחים את Claude Code, ובוחרים בתיקייה הזו."] : ["נשארים באותה שיחה ב-Claude Code, באותה תיקייה."]).concat(["מעתיקים את הפרומפט שלמטה, מדביקים, ושולחים.", "מחכים. אם Claude Code מבקש אישור ליצור או לשנות קובץ, מאשרים.", "פותחים את התיקייה במחשב, ולוחצים לחיצה כפולה על הקובץ index.html. הוא נפתח בדפדפן." + (first ? "" : " אם הוא כבר פתוח, מרעננים."), "משווים למה שכתוב כאן למטה. אם משהו חסר, כותבים ל-Claude Code מה ציפית לראות ומה קרה."])) +
+        turnHtml(i + 1, m.t || "", "code", m.x, buildBack(b), false) +
+        (first ? '<div class="warn">אין Claude Code? מדביקים את אותם פרומפטים בשיחה רגילה ב-Claude, ומורידים את הקובץ מהשיחה. כך זה מתואר במחברת התרגיל.</div>' : ""));
+    });
+    html += sec("materials", T.materials, "<h1>יש כלי שעובד. הוא קובץ אחד במחשב, ואפשר לגדול ממנו.</h1>" +
+      '<p class="what"><mark>שישה פרומפטים: שלושה לחשיבה, שלושה לבנייה.</mark> זה הכלי שיצא מהם, כמו שיצא.</p>' +
+      '<p class="fin-act"><a class="btn go" href="built/studio.html" target="_blank" rel="noopener">פתיחת הכלי שנבנה</a><button class="btn" type="button" id="talkAll" aria-expanded="false">הצגת כל השיחה ברצף</button></p>' +
+      '<div id="talkFull" hidden><h2>כל השיחה, מההתחלה ועד הסוף</h2><p class="turn-sub">ב-Claude, בתוך הפרויקט</p>' + thinkTurns() +
+        '<p class="turn-sub">ב-Claude Code, בתיקייה של הפרויקט</p>' + TALK.build.map(function (b, i) { var m = MVP[i] || { x: "", t: "" }; return turnHtml(i + 4, m.t, "code", m.x, buildBack(b), false); }).join("") + "</div>" +
+      (window.NEXT_HTML ? window.NEXT_HTML(esc, icon) : "") +
+      '<div class="warn">שלושת פרומפטי הבנייה הורצו כלשונם ב-25.12.2026 אצל סוכן שכותב קבצים, כמו Claude Code, והתוצאה מוצגת כמו שיצאה. אדם שמריץ אותם בעצמו עוד לא בדק את המסלול.</div>');
     $("#viewsB").innerHTML = html;
   }
   function barRow(n, a, b, pct, st, note, cls) {
@@ -345,6 +399,7 @@
   var WHERE = {
     chat: { tag: "Claude · שיחה", how: "מעתיקים את הפרומפט. מדביקים אותו בשיחה ב-Claude, ושולחים." },
     html: { tag: "Claude · שיחה", how: "מעתיקים את הפרומפט. מדביקים אותו בשיחה ב-Claude, ושולחים. התוצאה היא קובץ HTML אחד." },
+    proj: { tag: "Claude · הוראות הפרויקט", how: "מעתיקים את הנוסח. מדביקים אותו בהוראות של הפרויקט ב-Claude, ושומרים." },
     code: { tag: "Claude Code · בנייה", how: "מעתיקים את הפרומפט. מדביקים אותו ב-Claude Code, ושולחים." },
     file: { tag: "קובץ בפרויקט", how: "מעתיקים את התבנית. שומרים אותה כקובץ בתיקיית הפרויקט, וממלאים את הפרטים." }
   };
@@ -392,7 +447,7 @@
   var QA = window.QA || [];
   var ASKS = {
     "guide/tools": ["kelim"], "b/start": ["kelim"], "a/start": ["kelim"], "c/start": ["kelim"],
-    "guide/flow": ["shita"], "b/materials": ["shita"],
+    "guide/flow": ["shita"], "b/n2": ["kelim"], "b/n4": ["shita"], "b/materials": ["mekomi"],
     "a/plan:docs": ["yeda"], "guide/claudemd": ["yeda", "safa"], "guide/glossary": ["safa"]
   };
   var F_COPY = ['לחצתם "העתק", והופיע "ההעתקה נחסמה".', 'לוחצים פעם אחת בתוך הדף, ואז שוב על "העתק". אם זה עדיין נחסם: מסמנים את הטקסט בעכבר, ומעתיקים ביד.'];
@@ -400,10 +455,9 @@
   var F_HERE = ["פתחתם את האפליקציה במחשב אחר או בדפדפן אחר, והעבודה לא שם.", "הכול נשמר רק בדפדפן הזה. ממשיכים באותו דפדפן, או מעתיקים את התוצאה לפני שעוברים."];
   var F_3D = ["המודל התלת-ממדי לא מופיע.", "המודל נטען מהאינטרנט. בודקים את החיבור, ומרעננים את הדף."];
   var F_LOCKC = ['כתוב "קודם מציבים את הוולום במרחב", ואי אפשר להמשיך.', 'עוברים לתחנה "הוולום במרחב", ולוחצים שם "הצבת הוולום במרחב".'];
-  var F_NEXTB = ['הצעד "שאלה לבינה" אפור, ואי אפשר ללחוץ בו.', 'צעד נפתח אחרי שמשלימים את הצעד שלפניו. בצעד "פרומפט" לוחצים "מה אמור לצאת", והצעד הבא נפתח.'];
-  var F_NEXTB2 = ['הצעד "שאלה לבינה" או הצעד "דוגמה" אפור, ואי אפשר ללחוץ בו.', 'צעד נפתח אחרי שמשלימים את הצעד שלפניו. בצעד "פרומפט" לוחצים "מה אמור לצאת". בצעד "שאלה לבינה" לוחצים "כתיבת התשובה".'];
   var F_SENDB = ["חיכיתם לתשובה, ושום דבר לא קרה.", 'האפליקציה לא שולחת את הפרומפט לבינה. מעתיקים אותו, מדביקים בשיחה ב-Claude, ואת התשובה מדביקים בתיבה "התשובה שקיבלתי".'];
-  var F_B = [F_COPY, F_NEXTB, F_SENDB, F_HERE];
+  var F_BUILD_NOFILE = ["Claude Code ענה, ואין קובץ בתיקייה.", "כותבים: שמור את הכלי כקובץ בשם index.html בתיקייה הזו, ואמור לי איפה הוא."];
+  var F_BUILD_DIFF = ["מה שנפתח שונה ממה שמתואר כאן.", "לא ממשיכים לפרומפט הבא. כותבים ל-Claude Code מה ציפית לראות ומה קרה בפועל, ובודקים שוב."];
   var FAILS = {
     "guide/claudemd": [F_COPY,
       ["שמרתם את התבנית, ונשארו בה סוגריים מרובעים.", "כל [סוגריים] הם מקום למלא. מחליפים אותם בפרטים של הפרויקט שלכם."],
@@ -434,13 +488,18 @@
       ["פרומפט לא בנה את מה שציפיתם.", "לא ממשיכים לפרומפט הבא. כותבים ל-Claude Code מה ציפיתם לראות ומה קרה בפועל, ובודקים שוב."],
       ['האפליקציה שנבנתה לא קוראת קובץ של תב"ע אמיתית.', 'נכון: הפרומפטים מבקשים נתוני דוגמה. לתכנית אמיתית משתמשים בפרומפט "חילוץ הזכויות מהמסמכים", תחת הכותרת "פרומפטים לעבודה עם הבינה על תכנית אמיתית".'],
       ["הבינה שואלת שאלה שהפרומפט לא עונה עליה.", 'הנוסח חודד אחרי שתי הרצות, והחידודים האחרונים לא נבדקו בהרצה נוספת. הרשימה "מה היה חסר בפרומפטים" מראה איפה היו אי בהירויות.']],
-    "b/n1": F_B, "b/n3": F_B, "b/n6": F_B,
-    "b/n2": [F_COPY, F_NEXTB, ["בפרומפט כתוב [סוג פרויקט].", "מחליפים את הסוגריים בסוג הפרויקט שלכם, למשל: בית פרטי."], F_SENDB],
-    "b/n4": [F_COPY, F_NEXTB2, F_SENDB, F_HERE], "b/n5": [F_COPY, F_NEXTB2, F_SENDB, F_HERE],
-    "b/materials": [F_COPY,
-      ["קיבלתם תשובה מהבינה, ולא ברור מה עושים איתה.", "לפי הפרומפט, התוצאה היא קובץ HTML אחד להורדה. שומרים אותו במחשב, ופותחים אותו בדפדפן."],
-      ["המספרים בדוגמה יצאו שונים ממה שכתוב בפרומפט.", "בדוגמה צריך לצאת: תכנון 109% אדום, היתר 100% ירוק, ליווי ביצוע 72% ירוק, והפרויקט כולו 91%. אם יצא אחרת, מבקשים מהבינה להראות את החישוב, ולתקן."],
-      ["הפרויקט מסומן אדום, אף שנוצלו רק 91% מהתקציב.", "זו לא טעות. לפי הפרומפט, הרמזור של פרויקט הוא הגרוע מבין השלבים שלו, ושלב התכנון חרג."]],
+    "b/n2": [["אין לי פרויקטים (Projects) בתפריט.", "עובדים בשיחה רגילה. בתחילת השיחה מדביקים את נוסח ההוראות, ואז שואלים."],
+      ["Claude עונה באריכות, או באנגלית.", "מוסיפים להוראות של הפרויקט: ענה בעברית, ובקצרה. ההוראות חלות על כל שיחה חדשה בפרויקט."]],
+    "b/n3": [F_COPY, F_SENDB,
+      ["התשובה שקיבלתי שונה ממה שכתוב כאן.", "זה צפוי. הבינה מנסחת אחרת בכל פעם. בודקים רק שיש ישויות, שלבים וספים, וממשיכים."],
+      ["התשובה ארוכה ומסובכת.", "כותבים: קצר לי את זה לטבלה אחת, בשפה פשוטה."]],
+    "b/n4": [F_COPY, F_SENDB, F_BUILD_NOFILE, F_BUILD_DIFF], "b/n5": [F_COPY, F_BUILD_DIFF,
+      ["נוצר קובץ חדש, במקום לעדכן את הקיים.", "כותבים: עדכן את הקובץ index.html הקיים, ואל תיצור קובץ נוסף."],
+      ["המספרים בדוגמה יצאו שונים.", "כותבים ל-Claude Code את המספרים שציפית להם ואת מה שיצא, ומבקשים לתקן. אפשר גם ללחוץ בכלי על \"טעינת הדוגמה מחדש\"."]],
+    "b/n6": [F_COPY, F_BUILD_DIFF,
+      ["קובץ הייצוא נפתח ב-Excel עם סימנים במקום עברית.", "כותבים: תקן את קובץ ה-CSV כך שייפתח ב-Excel בעברית. הפתיחה ב-Excel לא נבדקה בהרצה שלנו."]],
+    "b/materials": [F_HERE,
+      ["הכלי נפתח ריק, או עם נתונים ישנים.", "לוחצים בכלי על \"טעינת הדוגמה מחדש\"."]],
     "c/volume": [
       ['לחצתם "הצבת הוולום במרחב", והופיע "אין וולום".', 'מכריעים חלופה במצב הנתונים שלי של תרגיל ב. אפשר גם למלא את השדות שתחת "הוולום שנבחר", וללחוץ "שימוש בנתונים האלה".', "clive"],
       ['"איתור כתובת" מחזיר "הכתובת לא נמצאה" או "שירות הכתובות לא ענה".', "מקלידים קו רוחב וקו אורך בשדות שמתחת לכתובת. בלי מיקום אי אפשר להציב את הוולום.", "clive"],
@@ -585,7 +644,7 @@
     mark.hidden = true;
     $$("[data-mark]").forEach(function (b) {
       var d = done.indexOf(b.getAttribute("data-mark")) !== -1;
-      b.textContent = d ? "בוצע. בטל" : "סמן כבוצע"; b.classList.toggle("on", d); b.setAttribute("aria-pressed", String(d));
+      b.textContent = "בוצע"; b.classList.toggle("on", d); b.setAttribute("aria-pressed", String(d));
     });
     $("#progress").textContent = done.length + " מתוך " + stations().length + " בוצעו";
   }
@@ -705,7 +764,7 @@
   var foldToggle = null;
   function stagify() {
     $$(".view").forEach(function (view) {
-      if (view.classList.contains("home")) return;
+      if (view.classList.contains("home") || view.classList.contains("talk")) return; /* בתחנות השיחה של תרגיל א הכותרות הן כותרות, ולא כפתורים */
       /* כותרת משנה ומה שמתחתיה */
       $$("h2", view).forEach(function (h) {
         if (h.closest("[data-subview]")) return;
@@ -1975,6 +2034,12 @@
     wireRail();
     wireMenu();
     $("#storyReplay").addEventListener("click", story);
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("#talkAll"); if (!t) return;
+      var f = $("#talkFull"), open = f.hidden; f.hidden = !open;
+      t.setAttribute("aria-expanded", String(open)); t.textContent = open ? "הסתרת השיחה" : "הצגת כל השיחה ברצף";
+      if (open) f.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
     $("#prev").addEventListener("click", function () { step(-1); });
     $("#next").addEventListener("click", function () { step(1); });
     document.addEventListener("click", function (e) {
