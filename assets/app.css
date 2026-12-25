@@ -824,3 +824,19 @@ body[data-cmode="example"] [data-only="clive"], body:not([data-cmode="example"])
 }
 .st-start { margin: 12px 0 0 !important; }
 .st-start .btn { min-height: 42px; min-width: 200px; }
+
+/* שם התרגיל: גדול, בכתב יד, כדי שיהיה ברור מה בונים. והתדריך: מה מכינים, מה מקבלים, מה הכלי יודע, ואיך משדרגים */
+.ex-title { font-family: "Playpen Sans Hebrew", "Heebo", cursive; font-weight: 700; font-size: clamp(40px, 6.2vw, 84px); line-height: 1.1; color: var(--nav, #7a1f2e); margin: 6px 0 10px; letter-spacing: 0; }
+.ex-title small { display: block; font-size: .38em; font-weight: 500; color: #151515; margin-bottom: 2px; }
+.ex-brief { margin: 18px 0 26px; }
+.ex-build { font-size: clamp(19px, 2vw, 24px); font-weight: 500; margin-bottom: 16px; }
+.ex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ex-grid > section { background: #f4f4f2; padding: 16px 18px; border: 0; margin: 0; border-block-start: 4px solid var(--nav, #7a1f2e); }
+.ex-grid h3 { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.ex-grid h3 + ol { margin-top: 6px; }
+.ex-grid ol + h3, .ex-grid p + h3 { margin-top: 18px; }
+.ex-grid ol { margin: 0; padding-inline-start: 22px; font-size: 15px; line-height: 1.6; }
+.ex-grid li { margin-bottom: 5px; }
+.ex-sub { font-size: 13px; color: #666; }
+.ex-out { font-size: 16px; font-weight: 500; }
+@media (max-width: 1000px) { .ex-grid { grid-template-columns: 1fr; } }

@@ -679,6 +679,12 @@
       }).join("") + "</ol>";
       /* הפעולה הבאה בדף הפתיחה: כפתור בורדו אחד אל התחנה הראשונה */
       var first = pageStations(page)[0], view = box.closest(".view");
+      /* שם התרגיל בגדול, והתדריך שלו: מה מכינים, מה מקבלים, מה הכלי יודע, ואיך משדרגים (assets/exercises.js) */
+      var ex = (window.EX || {})[{ a: "b", b: "a", c: "c" }[page]];
+      if (ex && view && !$(".ex-title", view)) {
+        var h1 = $("h1", view);
+        if (h1) { h1.insertAdjacentHTML("beforebegin", '<p class="ex-title"><small>' + ex.name + "</small>" + esc(ex.title) + "</p>"); h1.insertAdjacentHTML("afterend", window.EX_HTML(ex, esc)); }
+      }
       if (first && view && !$(".btn.go", view)) box.insertAdjacentHTML("beforeend", '<p class="st-start"><a class="btn go" href="#' + key(first) + '">מתחילים: ' + esc(first.title) + "</a></p>");
     });
   }
