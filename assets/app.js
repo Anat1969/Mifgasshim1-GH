@@ -1907,6 +1907,7 @@
       if (!t.trim()) { $("#liveMsg").textContent = "מדביקים כאן טבלה עם שורת כותרות."; return; }
       $("#liveMsg").textContent = importTable(t, "הטבלה שהודבקה");
     });
+    $$("[data-kit]").forEach(function (el) { el.innerHTML = '<p class="small muted">אין לכם תב"ע ביד? אפשר לתרגל על תכנית מומצאת.</p>' + window.KIT_HTML(window.EX.b.kit); });
     $("#liveTpl").addEventListener("click", function () { copy(TPL_HEAD.join("\t") + "\n" + TPL_ROW.join("\t"), $("#liveMsg")); });
     document.addEventListener("input", function (e) {
       var t = e.target; if (!t.matches) return;
