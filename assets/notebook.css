@@ -157,3 +157,22 @@ ol.bad li:first-child { border-top: 0; }
 .qhere .btn, .qa-a ul.opens .btn { white-space: normal; block-size: auto; min-block-size: 42px; max-inline-size: 100%; }
 .btn.bx.wait { background: var(--bxs); color: var(--bx); font-weight: 700; }
 .r-book.on { background: #fff linear-gradient(transparent 82%, var(--bx) 82%); }
+
+/* תרגיל שלם בדף אחד: כל השלבים ברצף, בגלילה. כל שלב הוא כרטיס עם מספר, וי, וכפתור הסתרה */
+.shlav2 { scroll-margin-top: 0; padding-block: 8px 34px; margin-block-end: 34px; border-block-end: 3px solid var(--ink); }
+.shlav2.fin { border-block-end: 0; }
+.s-head { display: flex; gap: 16px; align-items: center; position: sticky; top: 56px; background: #fff; z-index: 3; padding-block: 12px; border-block-end: 1px solid var(--g2); }
+.s-head > i { font-style: normal; background: var(--bx); color: #fff; min-inline-size: 52px; block-size: 52px; display: grid; place-items: center; font-size: 24px; font-weight: 700; }
+.s-head > div { flex: 1; min-inline-size: 0; }
+.s-head h1 { font-size: clamp(22px, 2.6vw, 32px); margin: 0; }
+.s-head .kick { margin: 0; }
+.s-ok { display: none; background: #1c6b3a; color: #fff; padding: 4px 12px; font-weight: 700; font-size: 14px; }
+.shlav2.done .s-ok { display: inline-block; }
+.shlav2.done .s-head > i { background: #1c6b3a; }
+.s-head .btn { background: #fff; white-space: nowrap; }
+.r-dl2 { margin-top: 18px; }
+.prod { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+@media (max-width: 900px) { .s-head { top: 96px; gap: 10px; flex-wrap: wrap; } .s-head > i { min-inline-size: 40px; block-size: 40px; font-size: 18px; } }
+@media print { .s-head { position: static; } .s-body[hidden] { display: block !important; } }
+.s-body > section { margin-top: 28px; padding-top: 4px; border: 0; }
+.s-body > .chain { margin-bottom: 6px; }

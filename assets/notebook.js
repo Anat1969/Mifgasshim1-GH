@@ -105,24 +105,25 @@
       cin: "פרויקט אחד מהמשרד", cout: "קובץ אחד: רמזור תקציב וסקירה שבועית",
       need: ["מחשב עם דפדפן.", "כתובת מייל, לחשבון ב-Claude.", "תיקייה במחשב, לשמירת הקובץ.", "לא צריך GitHub, Vercel או Supabase. הכול נעשה בשיחה ב-Claude."],
       path: "כל התרגיל נעשה בשיחה ב-Claude, והתוצאה היא קובץ HTML אחד.",
+      prod: ["built/studio.html", "פתיחת הכלי שיצא מההרצה", "זה הקובץ שהתקבל כשהרצנו את שלושת פרומפטי הבנייה כלשונם, אחד אחרי השני."],
       end: "a-6", endOn: "יש לך כלי שמראה איזה פרויקט חורג, ומה הפעולה הבאה.",
       steps: [
         sClaude(),
         sChat({ t: "מפרקים את המשרד לחמש ישויות", why: "לפני שבונים כלי, מחליטים מה הוא מחזיק.",
           p: "אני מנהל משרד אדריכלות. עזור לי לפרק את המשרד לחמש ישויות, ולכל ישות הצע שדות חובה בלבד, בטבלה קצרה.",
           inp: ["חשבון Claude מהשלב הקודם."], out: "טבלה של חמש ישויות ושדות חובה.",
-          text: "פרויקט: שם, מזמין, סטטוס, שכר טרחה מאושר\nשלב: שם, תקציב, סטטוס\nאיש מקצוע: שם, תפקיד, תעריף לשעה\nעלות: תאריך, סכום, סוג\nתקציב: סכום התקציבים של השלבים",
-          ok: "יש לי טבלה קצרה: חמש ישויות, ולכל אחת שדות חובה." }, true, ["מוחקים מהטבלה שדות שלא ממלאים במשרד."]),
+          text: "ישות | שדות חובה\nלקוח | שם, טלפון, דוא\"ל\nפרויקט | שם, לקוח, סוג, כתובת, תקציב שכר טרחה, תאריך התחלה, תאריך יעד\nשלב | פרויקט, שם השלב, תקציב לשלב, תאריך יעד, סטטוס\nאיש צוות או יועץ | שם, תפקיד, פנימי או חיצוני, עלות לשעה\nעלות | שלב, איש צוות או יועץ, תאריך, סכום (או שעות), תיאור קצר\n\nהקשרים: לקוח מחזיק פרויקטים, פרויקט מתחלק לשלבים, וכל עלות נרשמת על שלב אחד ועל אדם אחד.\nכך אפשר לסכם בכל רגע כמה עלה שלב מול התקציב שלו.",
+          ok: "יש לי טבלה קצרה: חמש ישויות, ולכל אחת שדות חובה." }, true, ["מוחקים מהטבלה שדות שלא ממלאים במשרד.", "שומרים את התשובה. התשובה שלך תהיה שונה מהדוגמה, וזה בסדר: שלבי הבנייה לא תלויים בה."]),
         { w: "claude", bad: BAD.chat, t: "קובעים שלבים ועלויות", why: "כל פרויקט מתחלק לשלבים, ולכל שלב יש תקציב משלו.",
           p: "הצע רשימת שלבי עבודה טיפוסית של משרד אדריכלות לפרויקט מסוג [סוג פרויקט], ולכל שלב שלוש עלויות פנימיות אופייניות.",
           inp: ["השיחה ב-Claude מהשלב הקודם.", "סוג של פרויקט אמיתי, למשל: בית פרטי."], out: "רשימת שלבים, ותקציב לכל שלב.", open: [CLAUDE],
           todo: [COPY, "חוזרים לאותה שיחה ב-Claude, ומדביקים בתיבת ההודעה.", "מוחקים את [סוג פרויקט], וכותבים במקומו את סוג הפרויקט.", "שולחים עם Enter.", "כותבים ליד כל שלב את התקציב שלו בשקלים."],
-          text: "תכנון: 90,000 ש\"ח\nהיתר: 30,000 ש\"ח\nליווי ביצוע: 50,000 ש\"ח\nסגירה ומסירה: 10,000 ש\"ח\nסוגי עלות: שעות צוות, יועץ, הוצאה ישירה",
+          text: "שלבי עבודה לבית פרטי, ולכל שלב שלוש עלויות פנימיות:\n\n1. היכרות ופרוגרמה: שעות אדריכל בפגישות עם הלקוח, ביקור במגרש ונסיעות, בדיקת זכויות הבנייה בתב\"ע.\n2. תכנון ראשוני (סקיצות): שעות תכנון של חלופות, הכנת הדמיות או מודל, פגישות תיקונים עם הלקוח.\n3. היתר בנייה: שעות שרטוט של הבקשה להיתר, תיאום יועצים (קונסטרוקטור, מודד, אינסטלציה), טיפול מול הוועדה ותיקונים לפי דרישותיה.\n4. תכנון מפורט (תכניות עבודה): שעות שרטוט של תכניות ופרטים, תיאום מערכות עם היועצים, הדפסות ועדכוני גרסאות.\n5. מכרז ובחירת קבלן: הכנת כתב כמויות ומפרט, מענה לשאלות קבלנים, השוואת הצעות.\n6. פיקוח עליון וליווי ביצוע: שעות ביקורים באתר ונסיעות, עדכון תכניות לפי שינויים בשטח, ליווי הלקוח בבחירת חומרים.\n7. מסירה: סיור מסירה ורשימת ליקויים, תכניות עדות (As Made), טיפול באישור אכלוס (טופס 4).\n\nכל שלב כאן הוא רשומה בישות \"שלב\", וכל עלות היא רשומה בישות \"עלות\" מהטבלה הקודמת.\nברוב המשרדים שעות העבודה הן העלות הגדולה, ולכן כדאי לרשום אותן לפי שלב כבר מהיום הראשון.",
           ok: "יש לי רשימת שלבים לפרויקט אחד, ותקציב לכל שלב." },
         sChat({ t: "קובעים מתי נדלק אור אדום", why: "רמזור הופך מספר להחלטה: להמשיך, לבדוק, או לעצור.",
           p: "הצע שלושה ספי סטייה לתקציב ולוח זמנים של פרויקט במשרד אדריכלות (ירוק, צהוב, אדום). לכל סף פעולה מומלצת אחת.",
           inp: ["השיחה ב-Claude מהשלב הקודם."], out: "שלושה ספים: ירוק, צהוב, אדום.",
-          text: "ירוק: עד 80% מהתקציב\nצהוב: מעל 80%, כשהשלב עוד פתוח\nאדום: מעל 100%",
+          text: "סף | תקציב (עלות בפועל מול תקציב השלב) | לוח זמנים (איחור מול תאריך היעד) | פעולה מומלצת\nירוק | עד 100% | עד שבוע | ממשיכים כרגיל, ובודקים שוב בסוף החודש\nצהוב | 100% עד 110% | שבוע עד שלושה שבועות | בדיקה עם ראש הצוות: מה גרם לסטייה, ומה מצמצמים בשלב הבא\nאדום | מעל 110% | מעל שלושה שבועות | עוצרים ומחליטים: שיחה עם הלקוח על תוספת שכר טרחה או על עדכון לוח הזמנים\n\nאיך משתמשים: הסף נקבע לכל שלב בנפרד, והצבע של הפרויקט הוא הצבע החמור ביותר בין השלבים שלו.\nהאחוזים הם הצעה מקובלת לנקודת התחלה, ולא תקן. כדאי לכוון אותם אחרי שניים או שלושה פרויקטים, לפי הרווחיות של המשרד.\nכדאי לבדוק גם לפני שהתקציב נגמר: שלב שניצל 80% מהתקציב וביצע רק חצי מהעבודה הוא כבר צהוב.",
           ok: "יש לי שלושה ספים כתובים, ופעולה אחת לכל סף." }, false, ["כותבים לעצמכם את שלושת הספים שבחרתם."]),
         sFile({ t: "בונים את המסכים", m: 0, img: "a-4", why: "הפרומפט הראשון בונה קובץ אחד עם שלושה מסכים, וטוען פרויקט לדוגמה.",
           inp: ["חשבון Claude.", "תיקייה ריקה במחשב, לשמירת הקובץ."], out: "קובץ studio.html, עם שלושה מסכים.",
@@ -140,6 +141,7 @@
     },
     b: {
       key: "mifgasshim1:nb2", name: "תרגיל ב", title: "מבחן התב\"ע", repo: "taba",
+      prod: ["built/index.html", "פתיחת האפליקציה שיצאה מההרצה", "זו האפליקציה שהתקבלה כשהרצנו את ששת פרומפטי הבנייה כלשונם, אחד אחרי השני."],
       path: "כאן עוברים מקובץ לאפליקציה ברשת: Claude Code כותב את הקוד, GitHub שומר אותו, ו-Vercel נותן לו כתובת.",
       lead: "בונים אפליקציה שבוחרת חלופת בינוי למגרש.",
       cin: "תב\"ע ומספר מגרש", cout: "חלופת בינוי נבחרת, עם נימוק",
@@ -208,8 +210,9 @@
   function vid(n) { return BID === "b" ? String(n) : BID + "-" + n; }
   var SECS = [["need", "מה צריך"], ["open", "מה פותחים"], ["todo", "מה עושים"], ["example", "דוגמה"], ["bad", "אם זה לא עובד"], ["done", "סיימתי"]];
 
-  var S = { done: {}, vids: {}, edit: false, live: "" };
+  var S = { done: {}, vids: {}, edit: false, live: "", fold: {} };
   try { var x = JSON.parse(localStorage.getItem(KEY) || "{}"); for (var k in x) S[k] = x[k]; } catch (e) { /* אין שמירה */ }
+  S.fold = S.fold || {};
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* מצב פרטי */ }
     var m = $("ai-menu"); if (m) { try { m.status = "נשמר"; } catch (e) { /* הרכיב עוד לא נטען */ } }
@@ -255,6 +258,7 @@
 
   /* ---------- הניתוב: #open, #shlav-N, #end ---------- */
   function pos() { var m = location.hash.match(/^#shlav-(\d+)$/); if (m && +m[1] >= 1 && +m[1] <= STEPS.length) return +m[1]; return location.hash === "#end" ? "end" : location.hash === "#kelim" ? "kelim" : /^#shut/.test(location.hash) ? "shut" : "open"; }
+  function isMain(p) { return p !== "kelim" && p !== "shut"; }
   function count() { return STEPS.filter(function (_, i) { return S.done[i + 1]; }).length; }
   function nextOpen() { var n = 0; while (n < STEPS.length && S.done[n + 1]) n++; return n < STEPS.length ? "#shlav-" + (n + 1) : "#end"; }
   function shot(name, alt) { return '<a class="shot" href="assets/nb/' + name + '.jpg" target="_blank" rel="noopener"><img src="assets/nb/' + name + '.jpg" alt="' + esc(alt) + '"></a>'; }
@@ -273,7 +277,7 @@
       STEPS.forEach(function (st, i) {
         var n = i + 1;
         h += '<li><a class="r-step' + (p === n ? " on" : "") + (S.done[n] ? " done" : "") + '" href="#shlav-' + n + '"><i>' + n + "</i><span>" + esc(st.t) + "<small>" + WHERE[st.w][0].split(" · ")[0] + "</small></span></a>";
-        if (p === n) h += '<ol class="r-secs">' + SECS.map(function (s, j) { return '<li><button type="button" data-sec="' + s[0] + '">' + (j + 1) + ". " + s[1] + "</button></li>"; }).join("") + "</ol>";
+        if (p === n) h += '<ol class="r-secs">' + SECS.map(function (s, j) { return '<li><button type="button" data-sec="' + s[0] + "-" + n + '">' + (j + 1) + ". " + s[1] + "</button></li>"; }).join("") + "</ol>";
         h += "</li>";
       });
       h += '<li><a class="r-step' + (p === "end" ? " on" : "") + '" href="#end"><i></i><span>סיום: התוצאה הסופית</span></a></li></ol>';
@@ -323,68 +327,91 @@
       '<h3>איפה זה בתהליך</h3><ul class="opens">' + q.go.map(function (g) { return '<li><a class="btn" href="' + esc(g[1]) + '">' + esc(g[0]) + "</a></li>"; }).join("") + "</ul>";
   }
   function shutHtml(openId) {
-    return '<p class="kick">' + BOOK.name + ' · שאלות ותשובות</p><h1>ארבע שאלות שעולות לפני שמתחילים</h1><p class="why">לוחצים על שאלה, והתשובה נפתחת.</p>' +
-      QA.map(function (q, k) { var on = q.id === openId; return '<section class="qa" id="qa-' + q.id + '"><button class="qa-q' + (on ? " on" : "") + '" type="button" data-qa aria-expanded="' + on + '"><i>' + (k + 1) + "</i><span>" + esc(q.q) + '</span></button><div class="qa-a"' + (on ? "" : " hidden") + ">" + qaBody(q) + "</div></section>"; }).join("") +
+    return '<p class="kick">' + BOOK.name + ' · שאלות ותשובות</p><h1>ארבע שאלות שעולות לפני שמתחילים</h1><p class="why">כל התשובות גלויות. לחיצה על שאלה מסתירה את התשובה שלה.</p>' +
+      QA.map(function (q, k) { var on = true; return '<section class="qa" id="qa-' + q.id + '"><button class="qa-q' + (on ? " on" : "") + '" type="button" data-qa aria-expanded="' + on + '"><i>' + (k + 1) + "</i><span>" + esc(q.q) + '</span></button><div class="qa-a"' + (on ? "" : " hidden") + ">" + qaBody(q) + "</div></section>"; }).join("") +
       '<nav class="walk2"><a class="btn" href="#open">לפתיחה</a><a class="btn bx" href="' + nextOpen() + '">לשלבים</a></nav>';
   }
   function stepHtml(st, i) {
     var n = i + 1, on = !!S.done[n], last = n === STEPS.length;
     var opens = st.open || (st.go ? [["האפליקציה: " + (st.gl || "התחנה של השלב"), "index.html#" + st.go]] : []);
-    return '<p class="kick">' + BOOK.name + " · שלב " + n + " מתוך " + STEPS.length + "</p>" +
-      "<h1>" + esc(st.t) + '</h1><p class="why">' + esc(st.why) + "</p>" + whereHtml(st) +
+    var fold = !!S.fold[n];
+    return '<article class="shlav2' + (on ? " done" : "") + '" id="shlav-' + n + '"><header class="s-head"><i>' + n + '</i><div><p class="kick">' + BOOK.name + " · שלב " + n + " מתוך " + STEPS.length + "</p><h1>" + esc(st.t) + '</h1></div><span class="s-ok">בוצע</span><button class="btn" type="button" data-fold="' + n + '" aria-expanded="' + !fold + '">' + (fold ? "הצגת השלב" : "הסתרת השלב") + '</button></header><div class="s-body"' + (fold ? " hidden" : "") + '><p class="why">' + esc(st.why) + "</p>" + whereHtml(st) +
       '<ol class="chain"><li><span>קלט</span><b>' + esc(st.inp[0].replace(/\.$/, "")) + '</b></li><li class="out"><span>פלט</span><b>' + esc(st.out.replace(/\.$/, "")) + "</b></li></ol>" +
-      '<section id="sec-need"><h2><i>1</i>מה צריך לפני שמתחילים</h2>' + ol(st.inp) + "</section>" +
-      '<section id="sec-open"><h2><i>2</i>מה פותחים</h2><ul class="opens">' + opens.map(openItem).join("") + "</ul></section>" +
-      '<section id="sec-todo"><h2><i>3</i>מה עושים</h2><ol class="todo">' + st.todo.map(function (x) { return todoItem(st, i, x); }).join("") + "</ol>" +
+      '<section id="sec-need-' + n + '"><h2><i>1</i>מה צריך לפני שמתחילים</h2>' + ol(st.inp) + "</section>" +
+      '<section id="sec-open-' + n + '"><h2><i>2</i>מה פותחים</h2><ul class="opens">' + opens.map(openItem).join("") + "</ul></section>" +
+      '<section id="sec-todo-' + n + '"><h2><i>3</i>מה עושים</h2><ol class="todo">' + st.todo.map(function (x) { return todoItem(st, i, x); }).join("") + "</ol>" +
         (st.ask ? '<div class="ask"><label for="liveIn">הכתובת של האפליקציה שלי ברשת</label><div class="row"><input id="liveIn" type="url" dir="ltr" placeholder="https://' + (BOOK.repo || "app") + '.vercel.app" value="' + esc(S.live || "") + '"><button class="btn" type="button" data-live>שמירה</button></div><p class="tiny" id="liveMsg">' + (liveUrl() ? "נשמר. הכתובת תופיע ככפתור בכל שלב." : "נשמרת בדפדפן שלך, ומופיעה ככפתור בשלבים הבאים.") + "</p></div>" : "") +
         (st.q ? '<p class="extra">רוצים להעמיק? <button class="btn link" type="button" data-copyq="' + i + '">העתקת שאלה לבינה</button><span class="toast"></span> מדביקים אותה ב-Claude, יחד עם מה שמופיע בפלט.</p>' : "") +
         (st.help ? '<p class="extra">נתקעתם? <button class="btn link" type="button" data-copyh="' + i + '">העתקת פרומפט עזרה</button><span class="toast"></span> מדביקים אותו ב-Claude, והיא מדריכה צעד אחרי צעד.</p>' : "") +
       "</section>" +
-      '<section id="sec-example"><h2><i>4</i>דוגמה: כך זה נראה כשמצליחים</h2>' + (st.img ? shot(st.img, "דוגמה לתוצאה של שלב " + n) : '<pre class="ex">' + esc(st.text) + "</pre>") +
+      '<section id="sec-example-' + n + '"><h2><i>4</i>דוגמה: כך זה נראה כשמצליחים</h2>' + (st.img ? shot(st.img, "דוגמה לתוצאה של שלב " + n) : '<pre class="ex">' + esc(st.text) + "</pre>") +
         '<div data-vid="' + n + '">' + vidHtml(n) + "</div></section>" +
-      '<section id="sec-bad"><h2><i>5</i>אם זה לא עובד</h2>' + badHtml(st.bad) + qaBox(n) + "</section>" +
-      '<section id="sec-done"><h2><i>6</i>סיימתי</h2><label class="vee' + (on ? " on" : "") + '"><input type="checkbox" data-done="' + n + '"' + (on ? " checked" : "") + "><span><b>" + esc(st.ok) + "</b>אם זה מה שרואים, מסמנים וי.</span></label></section>" +
-      '<nav class="walk2">' + (n > 1 ? '<a class="btn" href="#shlav-' + (n - 1) + '">השלב הקודם</a>' : '<a class="btn" href="#open">לפתיחה</a>') +
-        '<a class="btn bx' + (on ? "" : " wait") + '" id="fwd" href="' + (last ? "#end" : "#shlav-" + (n + 1)) + '">' + (last ? "לסיום" : "לשלב " + (n + 1) + ": " + esc(STEPS[n].t)) + "</a></nav>";
+      '<section id="sec-bad-' + n + '"><h2><i>5</i>אם זה לא עובד</h2>' + badHtml(st.bad) + qaBox(n) + "</section>" +
+      '<section id="sec-done-' + n + '"><h2><i>6</i>סיימתי</h2><label class="vee' + (on ? " on" : "") + '"><input type="checkbox" data-done="' + n + '"' + (on ? " checked" : "") + "><span><b>" + esc(st.ok) + "</b>אם זה מה שרואים, מסמנים וי.</span></label></section>" + "</div></article>";
   }
   function openHtml() {
     var d = count();
     return '<p class="kick">' + BOOK.name + " · מחברת התרגיל</p><h1>" + esc(BOOK.title) + '</h1><p class="why"><mark>' + esc(BOOK.lead) + "</mark></p>" +
       '<ol class="chain"><li><span>קלט</span><b>' + esc(BOOK.cin) + '</b></li><li class="out"><span>פלט</span><b>' + esc(BOOK.cout) + "</b></li></ol>" +
-      '<section><h2>איך עובדים עם המחברת</h2>' + ol(["עובדים לפי הסדר, שלב אחרי שלב. " + STEPS.length + " שלבים.", "בכל שלב חמישה סעיפים: מה צריך, מה פותחים, מה עושים, דוגמה, סיימתי.", "משווים את מה שיצא לדוגמה. אם זה דומה, מסמנים וי.", "כל השלבים מופיעים בסרגל שבצד, ושלב שסומן מקבל וי ירוק."]) + "</section>" +
+      '<section><h2>איך עובדים עם המחברת</h2>' + ol(["כל התרגיל בדף אחד. גוללים למטה, שלב אחרי שלב. " + STEPS.length + " שלבים.", "בכל שלב חמישה סעיפים: מה צריך, מה פותחים, מה עושים, דוגמה, סיימתי.", "משווים את מה שיצא לדוגמה. אם זה דומה, מסמנים וי.", "הכול גלוי. שלב שסיימתם אפשר להסתיר, בכפתור שבראש השלב.", "כל השלבים מופיעים גם בסרגל שבצד, ושלב שסומן מקבל וי ירוק."]) + "</section>" +
       "<section><h2>מה צריך לכל המחברת</h2>" + ol(BOOK.need) + '<p class="extra">' + esc(BOOK.path) + ' <a href="#kelim">מה ההבדל בין הכלים, ומתי צריך כל אחד</a></p></section>' +
       '<section><h2>כל השלבים</h2><ol class="todo all">' + STEPS.map(function (st, i) { return '<li><a href="#shlav-' + (i + 1) + '">' + esc(st.t) + '</a> <em class="wtag">' + WHERE[st.w][0] + "</em>" + (S.done[i + 1] ? ' <em class="ok">בוצע</em>' : "") + "</li>"; }).join("") + "</ol></section>" +
-      '<nav class="walk2"><span><button class="btn" type="button" data-dl>הורדת המחברת כקובץ</button><span class="toast"></span></span><a class="btn bx" href="' + nextOpen() + '">' + (d === STEPS.length ? "לסיום" : d ? "המשך: שלב " + nextOpen().replace("#shlav-", "") : "התחלה: שלב 1") + "</a></nav>";
+      '<p class="r-dl2"><button class="btn" type="button" data-dl>הורדת המחברת כקובץ</button><span class="toast"></span></p>';
   }
   function endHtml() {
     var all = count() === STEPS.length, miss = STEPS.map(function (st, i) { return S.done[i + 1] ? "" : '<li><a href="#shlav-' + (i + 1) + '">שלב ' + (i + 1) + ": " + esc(st.t) + "</a></li>"; }).join("");
-    return '<p class="kick">' + BOOK.name + ' · סיום</p><h1>התוצאה הסופית</h1><p class="why' + (all ? " fin" : "") + '">' + (all ? "סיימת. " + esc(BOOK.endOn) : "כשכל השלבים מסומנים, זו התוצאה שאמורה להיות לך.") + "</p>" +
+    return '<article class="shlav2 fin" id="end"><p class="kick">' + BOOK.name + ' · סיום</p><h1>התוצאה הסופית</h1><p class="why' + (all ? " fin" : "") + '">' + (all ? "סיימת. " + esc(BOOK.endOn) : "כשכל השלבים מסומנים, זו התוצאה שאמורה להיות לך.") + "</p>" +
       '<ol class="chain"><li><span>קלט</span><b>' + esc(BOOK.cin) + '</b></li><li class="out"><span>פלט</span><b>' + esc(BOOK.cout) + "</b></li></ol>" +
       (all ? "" : '<section><h2>שלבים שעוד לא סומנו</h2><ul class="miss">' + miss + "</ul></section>") +
-      "<section><h2>כך זה נראה</h2>" + shot(BOOK.end, "התוצאה הסופית") + "</section>" +
-      '<nav class="walk2"><a class="btn" href="#shlav-' + STEPS.length + '">השלב האחרון</a><span></span></nav>';
+      "<section><h2>כך זה נראה</h2>" + shot(BOOK.end, "התוצאה הסופית") +
+        (BOOK.prod ? '<p class="prod"><a class="btn bx" href="' + BOOK.prod[0] + '" target="_blank" rel="noopener">' + BOOK.prod[1] + "</a><span>" + BOOK.prod[2] + "</span></p>" : "") + "</section></article>";
   }
   function status() {
     var d = count();
     $("#progress").textContent = d + " מתוך " + STEPS.length;
     $("#bar").style.inlineSize = Math.round(d / STEPS.length * 100) + "%";
   }
+  var CUR = "open", SHOWN = "";
+  function where(p) { $("#nbWhere").textContent = BOOK.name + " · " + (p === "open" ? "פתיחה" : p === "kelim" ? "כלי העבודה" : p === "shut" ? "שאלות ותשובות" : p === "end" ? "סיום" : "שלב " + p + " מתוך " + STEPS.length); }
+  /* תמונות שנטענות מעל השלב מזיזות את הדף. עד שהן נטענות, או עד שגוללים ביד, חוזרים ומתיישרים על השלב */
+  var pin = null, pinT = 0;
+  function settle(p) { pin = p; pinT = Date.now() + 2500; }
+  document.addEventListener("load", function (e) { if (pin !== null && Date.now() < pinT && e.target.tagName === "IMG") { spyHold = Date.now() + 400; goTo(pin); } }, true);
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { pin = null; }, { passive: true }); });
+  function goTo(p, smooth) { var el = p === "open" ? null : $("#" + (p === "end" ? "end" : "shlav-" + p)); if (el) el.scrollIntoView({ behavior: smooth ? "smooth" : "instant", block: "start" }); else window.scrollTo({ top: 0, behavior: "instant" }); }
+  /* כל התרגיל בדף אחד: פתיחה, כל השלבים ברצף, וסיום. גוללים, ולא מדפדפים */
   function render(keep) {
-    var p = pos();
+    var p = pos(), main = isMain(p), kind = main ? "main" : p;
     document.title = BOOK.title + " · מחברת התרגיל של " + BOOK.name;
-    $("#rail").innerHTML = railHtml(p);
-    $("#nbWhere").textContent = BOOK.name + " · " + (p === "open" ? "פתיחה" : p === "kelim" ? "כלי העבודה" : p === "shut" ? "שאלות ותשובות" : p === "end" ? "סיום" : "שלב " + p + " מתוך " + STEPS.length);
-    $("#pane").innerHTML = p === "open" ? openHtml() : p === "kelim" ? kelimHtml() : p === "shut" ? shutHtml(location.hash.slice(6)) : p === "end" ? endHtml() : stepHtml(STEPS[p - 1], p - 1);
+    if (!(keep === "nav" && kind === SHOWN && main)) {
+      $("#pane").innerHTML = main ? '<article class="shlav2 intro" id="open">' + openHtml() + "</article>" + STEPS.map(stepHtml).join("") + endHtml() : p === "kelim" ? kelimHtml() : shutHtml(location.hash.slice(6));
+      SHOWN = kind;
+    }
+    CUR = p; $("#rail").innerHTML = railHtml(p); where(p);
     document.body.classList.remove("rail-open");
     status();
-    if (!keep) window.scrollTo({ top: 0, behavior: "instant" });
+    if (keep !== true) { if (main) { goTo(p); settle(p); } else { var q = location.hash.slice(6), qe = q && $("#qa-" + q); if (qe) qe.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0, behavior: "instant" }); } spyHold = Date.now() + 400; }
   }
-  window.addEventListener("hashchange", function () { render(); });
+  window.addEventListener("hashchange", function () { render("nav"); });
+  /* הסרגל שבצד עוקב אחרי הגלילה, ומסמן את השלב שרואים */
+  var spyHold = 0;
+  function spy() {
+    if (SHOWN !== "main" || Date.now() < spyHold) return;
+    var arts = document.querySelectorAll("#pane > article"), cur = "open";
+    for (var k = 0; k < arts.length; k++) { if (arts[k].getBoundingClientRect().top <= 160) cur = arts[k].id; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = "end";
+    cur = cur === "open" || cur === "end" ? cur : +cur.replace("shlav-", "");
+    if (cur !== CUR) { CUR = cur; var top = $("#rail").scrollTop; $("#rail").innerHTML = railHtml(cur); $("#rail").scrollTop = top; where(cur); var on = $("#rail .r-step.on"); if (on && on.scrollIntoView && window.innerWidth > 900) on.scrollIntoView({ block: "nearest" }); }
+  }
+  var spyT; window.addEventListener("scroll", function () { clearTimeout(spyT); spyT = setTimeout(spy, 60); }, { passive: true });
 
   document.addEventListener("change", function (e) {
     var n = e.target.getAttribute && e.target.getAttribute("data-done"); if (!n) return;
     if (e.target.checked) S.done[n] = true; else delete S.done[n];
-    save(); render(true);
+    save();
+    var art = $("#shlav-" + n); if (art) { art.classList.toggle("done", e.target.checked); e.target.parentNode.classList.toggle("on", e.target.checked); }
+    var en = $("#end"); if (en) en.outerHTML = endHtml();
+    var top = $("#rail").scrollTop; $("#rail").innerHTML = railHtml(CUR); $("#rail").scrollTop = top; status();
   });
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("button") : null, a; if (!t) return;
@@ -394,6 +421,7 @@
     else if ((a = t.getAttribute("data-copyh")) !== null) copy(STEPS[+a].help, toast);
     else if (t.hasAttribute("data-show")) { var pre = t.parentNode.querySelector("pre"); pre.hidden = !pre.hidden; t.textContent = pre.hidden ? "הצגת הפרומפט" : "הסתרת הפרומפט"; }
     else if (t.hasAttribute("data-dl")) download(toast);
+    else if ((a = t.getAttribute("data-fold")) !== null) { var bd = t.parentNode.nextElementSibling; bd.hidden = !bd.hidden; if (bd.hidden) S.fold[a] = true; else delete S.fold[a]; save(); t.textContent = bd.hidden ? "הצגת השלב" : "הסתרת השלב"; t.setAttribute("aria-expanded", String(!bd.hidden)); }
     else if (t.closest && t.closest("[data-qa]")) { var qb = t.closest("[data-qa]"), qd = qb.nextElementSibling; qd.hidden = !qd.hidden; qb.classList.toggle("on", !qd.hidden); qb.setAttribute("aria-expanded", String(!qd.hidden)); }
     else if ((a = t.getAttribute("data-sec")) !== null) { var el = $("#sec-" + a); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); document.body.classList.remove("rail-open"); }
     else if (t.id === "railBtn") document.body.classList.toggle("rail-open");
