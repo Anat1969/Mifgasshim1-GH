@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ניהול הפרויקטים במשרד</title>
+<style>
+:root{--k:#111;--g1:#555;--g2:#8a8a8a;--g3:#d4d4d4;--g4:#f4f4f4;--ok:#1e8a3c;--warn:#e6b800;--bad:#c62828;--t:26px;--b:16px;--n:13px;--u:16px}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html{font-family:Arial,Helvetica,sans-serif;font-size:var(--b);line-height:1.5;color:var(--k);background:#fff}
+body{max-width:960px;margin:0 auto;padding:0 calc(var(--u)*1.5) calc(var(--u)*3)}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:var(--u);align-items:baseline;justify-content:space-between;padding:var(--u) 0;border-bottom:1px solid var(--k)}
+header strong{font-size:var(--b)}
+nav{display:flex;flex-wrap:wrap;gap:var(--u)}
+a{color:var(--k);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:var(--g1)}
+nav a[aria-current]{font-weight:bold;text-decoration-thickness:2px}
+h1{font-size:var(--t);line-height:1.25;font-weight:bold;margin:calc(var(--u)*2) 0 var(--u)}
+h2{font-size:var(--b);font-weight:bold;margin:calc(var(--u)*2) 0 0;padding-bottom:calc(var(--u)/2);border-bottom:1px solid var(--k)}
+.note{font-size:var(--n);color:var(--g1)}
+.crumb{font-size:var(--n);color:var(--g1);margin-top:var(--u)}
+.row{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:var(--u);padding:var(--u) 0;border-bottom:1px solid var(--g3);align-items:start}
+.cell>span{display:block;font-size:var(--n);color:var(--g1)}
+.cell b{font-weight:normal;overflow-wrap:anywhere}
+.cell.first b{font-weight:bold}
+.lt{display:inline-block;width:12px;height:12px;margin-inline-end:8px;background:var(--g3)}
+.lt.g{background:var(--ok)}.lt.y{background:var(--warn)}.lt.r{background:var(--bad)}
+.chart{margin-top:var(--u);padding:var(--u) 0;border-top:1px solid var(--k);border-bottom:1px solid var(--k)}
+.chart .line{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:var(--u);align-items:center;margin-bottom:var(--u)}
+.chart .name{font-weight:bold;overflow-wrap:anywhere}
+.track{position:relative;height:28px;background:var(--g4)}
+.axis{position:relative;height:20px}
+.fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--g2)}
+.fill.g{background:var(--ok)}.fill.y{background:var(--warn)}.fill.r{background:var(--bad)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:0;border-inline-start:1px dashed var(--g1)}
+.mark.full{border-inline-start:1px solid var(--k)}
+.axis span{position:absolute;top:0;transform:translateX(50%);font-size:var(--n);color:var(--g1)}
+.row.rev{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
+.empty{padding:var(--u) 0;color:var(--g1);border-bottom:1px solid var(--g3)}
+.btn{display:inline-block;border:1px solid var(--k);background:#fff;color:var(--k);padding:calc(var(--u)/2) var(--u);cursor:pointer;text-decoration:none;box-shadow:2px 2px 0 var(--g3);transition:transform .08s,box-shadow .08s}
+.btn:hover{background:var(--g4);color:var(--k)}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.main{background:var(--k);color:#fff}
+.btn.main:hover{background:var(--g1);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:var(--u);margin-top:var(--u)}
+:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+details{margin-top:var(--u)}
+summary{list-style:none;width:max-content;max-width:100%}
+summary::-webkit-details-marker{display:none}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--u);margin-top:var(--u);padding:var(--u);background:var(--g4)}
+form.page{background:none;padding:0}
+label{display:block;font-size:var(--n);color:var(--g1)}
+input,select{display:block;width:100%;margin-top:4px;padding:calc(var(--u)/2);border:1px solid var(--g2);background:#fff;font-size:var(--b);color:var(--k)}
+.cell select{margin-top:0}
+form .wide{grid-column:1/-1}
+.msg{grid-column:1/-1;font-weight:bold;border-inline-start:3px solid var(--k);padding-inline-start:var(--u)}
+.msg:empty{display:none}
+.flash{margin-top:var(--u);padding:calc(var(--u)/2) var(--u);border:1px solid var(--g3);background:var(--g4)}
+footer{margin-top:calc(var(--u)*3);padding-top:var(--u);border-top:1px solid var(--k);display:flex;flex-wrap:wrap;gap:var(--u);align-items:center;justify-content:space-between}
+@media (max-width:640px){
+  body{padding:0 var(--u) calc(var(--u)*2)}
+  :root{--t:22px}
+  .row,.row.rev{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row.rev .cell:last-child{grid-column:1/-1}
+  .chart .line{grid-template-columns:minmax(0,1fr) 56px}
+  .chart .name{grid-column:1/-1;margin-bottom:calc(var(--u)/-2)}
+  .chart .line.ax{grid-template-columns:minmax(0,1fr) 56px}
+  form{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <strong>ניהול הפרויקטים במשרד</strong>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer>
+  <span class="note">הנתונים נשמרים בדפדפן הזה בלבד, במחשב הזה.</span>
+  <button class="btn" type="button" data-act="reload">טעינת הדוגמה מחדש</button>
+</footer>
+<script>
+(function(){
+"use strict";
+var KEY="studio-mishrad:v1";
+var TYPES=["שעות צוות","יועץ","הוצאה ישירה"];
+var STAGE_ST=["לא התחיל","בתהליך","נסגר"];
+var PROJ_ST=["פעיל","מושהה","הסתיים"];
+
+/* ---------- נתוני הדוגמה ---------- */
+function sample(){
+  return {
+    projects:[{id:"p1",name:"בית פרטי",client:"משפחת כהן",status:"פעיל",fee:180000}],
+    stages:[
+      {id:"s1",projectId:"p1",name:"תכנון",budget:90000,status:"נסגר"},
+      {id:"s2",projectId:"p1",name:"היתר",budget:30000,status:"נסגר"},
+      {id:"s3",projectId:"p1",name:"ליווי ביצוע",budget:50000,status:"בתהליך"},
+      {id:"s4",projectId:"p1",name:"סגירה ומסירה",budget:10000,status:"לא התחיל"}
+    ],
+    people:[
+      {id:"m1",name:"אדריכלית המשרד",role:"אדריכלית",rate:250},
+      {id:"m2",name:"יועץ קונסטרוקציה",role:"יועץ",rate:350}
+    ],
+    costs:[
+      {id:"c1",projectId:"p1",stageId:"s1",personId:"m1",date:"2026-03-15",amount:70000,type:"שעות צוות"},
+      {id:"c2",projectId:"p1",stageId:"s1",personId:"m2",date:"2026-04-20",amount:28000,type:"יועץ"},
+      {id:"c3",projectId:"p1",stageId:"s2",personId:"m1",date:"2026-06-10",amount:30000,type:"שעות צוות"},
+      {id:"c4",projectId:"p1",stageId:"s3",personId:"m1",date:"2026-09-05",amount:22000,type:"שעות צוות"},
+      {id:"c5",projectId:"p1",stageId:"s3",personId:"m2",date:"2026-10-12",amount:14000,type:"יועץ"}
+    ]
+  };
+}
+
+/* ---------- שמירה ---------- */
+var storageOk=true;
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      ["projects","stages","people","costs"].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+      return d;
+    }
+  }catch(e){storageOk=false;}
+  var s=sample();
+  try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){storageOk=false;}
+  return s;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true;}catch(e){storageOk=false;}
+}
+var db=load();
+var flash="";
+
+/* ---------- עזרים ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function num(n){return Math.round(n).toLocaleString("en-US");}
+function nis(n){
+  n=Math.round(n);
+  if(n<0)return '<span dir="ltr">\u2212'+num(-n)+'</span> ש"ח';
+  return num(n)+' ש"ח';
+}
+function uid(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function dateHe(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?m[3]+"."+m[2]+"."+m[1]:esc(s);}
+function byId(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null;}
+function stagesOf(pid){return db.stages.filter(function(s){return s.projectId===pid;});}
+
+/* ---------- חישובים ---------- */
+var LIGHT={g:"ירוק",y:"צהוב",r:"אדום"},RANK={g:0,y:1,r:2};
+function pct(ratio){return ratio==null?"אין תקציב":Math.round(ratio*100)+"%";}
+function light(k){return '<i class="lt '+k+'"></i>'+LIGHT[k];}
+function stageCalc(s){
+  var budget=+s.budget||0;
+  var actual=db.costs.reduce(function(a,c){return c.stageId===s.id?a+(+c.amount||0):a;},0);
+  var ratio=budget>0?actual/budget:null,k="g";
+  if(actual>budget)k="r";
+  else if(s.status!=="נסגר"&&ratio!=null&&ratio>0.8)k="y";
+  return {stage:s,budget:budget,actual:actual,ratio:ratio,balance:budget-actual,over:Math.max(0,actual-budget),light:k};
+}
+function projectCalc(pid){
+  var rows=stagesOf(pid).map(stageCalc),r={rows:rows,budget:0,actual:0,over:0,overCount:0,light:"g",worst:null};
+  rows.forEach(function(x){
+    r.budget+=x.budget;r.actual+=x.actual;r.over+=x.over;if(x.over>0)r.overCount++;
+    if(RANK[x.light]>RANK[r.light])r.light=x.light;
+    if(x.over>0&&(!r.worst||x.over>r.worst.over))r.worst=x;
+  });
+  r.ratio=r.budget>0?r.actual/r.budget:null;
+  return r;
+}
+function count(n,one,many){return n===1?one:n+" "+many;}
+function cell(label,html,cls){return '<div class="cell'+(cls?" "+cls:"")+'"><span>'+label+'</span><b>'+html+'</b></div>';}
+function options(list,sel){return list.map(function(o){return '<option'+(o===sel?" selected":"")+'>'+esc(o)+'</option>';}).join("");}
+function field(label,inner,cls){return '<label'+(cls?' class="'+cls+'"':"")+'>'+label+inner+'</label>';}
+
+/* ---------- מסך 1: רשימת פרויקטים ---------- */
+function viewList(){
+  var calc={},red=0;
+  db.projects.forEach(function(p){calc[p.id]=projectCalc(p.id);if(calc[p.id].light==="r")red++;});
+  var h='<h1>'+(!db.projects.length?'אין עדיין פרויקטים במשרד':red?count(red,"פרויקט אחד מסומן","פרויקטים מסומנים")+' אדום, מתוך '+count(db.projects.length,"פרויקט אחד","פרויקטים"):'אין פרויקט שחורג מהתקציב, מתוך '+count(db.projects.length,"פרויקט אחד","פרויקטים"))+'</h1>';
+  h+='<h2>פרויקטים</h2>';
+  if(!db.projects.length)h+='<p class="empty">הרשימה ריקה. אפשר להוסיף פרויקט, או לטעון את הדוגמה מחדש.</p>';
+  db.projects.forEach(function(p){
+    h+='<div class="row" style="--c:6">'
+      +cell("פרויקט",'<a href="#/p/'+esc(p.id)+'">'+esc(p.name)+'</a>',"first")
+      +cell("מזמין",esc(p.client))
+      +cell("סטטוס",esc(p.status))
+      +cell("שכר טרחה מאושר",nis(p.fee))
+      +cell("ניצול כולל",pct(calc[p.id].ratio))
+      +cell("רמזור",light(calc[p.id].light))
+      +'</div>';
+  });
+  h+='<details><summary class="btn">הוספת פרויקט</summary><form data-form="project" novalidate>'
+    +field("שם הפרויקט",'<input name="name" autocomplete="off">')
+    +field("מזמין",'<input name="client" autocomplete="off">')
+    +field("סטטוס",'<select name="status">'+options(PROJ_ST,"פעיל")+'</select>')
+    +field('שכר טרחה מאושר (ש"ח)','<input name="fee" type="number" min="0" step="1" inputmode="numeric">')
+    +'<p class="msg" role="alert"></p><div class="wide"><button class="btn main" type="submit">שמירת הפרויקט</button></div></form></details>';
+  h+='<h2>אנשי מקצוע</h2>';
+  if(!db.people.length)h+='<p class="empty">עדיין לא נרשמו אנשי מקצוע.</p>';
+  db.people.forEach(function(m){
+    h+='<div class="row" style="--c:3">'+cell("שם",esc(m.name),"first")+cell("תפקיד",esc(m.role))+cell("תעריף לשעה",nis(m.rate))+'</div>';
+  });
+  h+='<details><summary class="btn">הוספת איש מקצוע</summary><form data-form="person" novalidate>'
+    +field("שם",'<input name="name" autocomplete="off">')
+    +field("תפקיד",'<input name="role" autocomplete="off">')
+    +field('תעריף לשעה (ש"ח)','<input name="rate" type="number" min="0" step="1" inputmode="numeric">')
+    +'<p class="msg" role="alert"></p><div class="wide"><button class="btn main" type="submit">שמירת איש המקצוע</button></div></form></details>';
+  return h;
+}
+
+/* ---------- גרף הפסים והמסקנה ---------- */
+function conclusion(pc){
+  if(!pc.rows.length)return "לפרויקט הזה אין עדיין שלבים";
+  if(pc.overCount>1)return pc.overCount+" שלבים חרגו יחד ב-"+nis(pc.over)+", והגדול שבהם: "+esc(pc.worst.stage.name);
+  if(pc.worst)return "השלב "+esc(pc.worst.stage.name)+" חרג ב-"+nis(pc.worst.over);
+  var near=pc.rows.filter(function(x){return x.light==="y";}).sort(function(a,b){return b.ratio-a.ratio;})[0];
+  if(near)return "השלב "+esc(near.stage.name)+" קרוב לגבול: "+pct(near.ratio)+" מהתקציב";
+  return "כל השלבים בתוך התקציב"+(pc.ratio==null?"":", והפרויקט ב-"+pct(pc.ratio));
+}
+function chart(pc){
+  var top=1.2;
+  pc.rows.forEach(function(x){if(x.ratio!=null&&x.ratio*1.05>top)top=x.ratio*1.05;});
+  function pos(v){return (v/top*100).toFixed(2)+"%";}
+  var marks='<i class="mark" style="inset-inline-start:'+pos(0.8)+'"></i><i class="mark full" style="inset-inline-start:'+pos(1)+'"></i>';
+  var h='<div class="chart" role="img" aria-label="גרף פסים: ניצול התקציב בכל שלב, עם קו ב-80% וקו ב-100%">';
+  pc.rows.forEach(function(x){
+    var w=x.ratio==null?(x.actual>0?top:0):x.ratio;
+    h+='<div class="line"><span class="name">'+esc(x.stage.name)+'</span><div class="track"><i class="fill '+x.light+'" style="width:'+pos(Math.min(w,top))+'"></i>'+marks+'</div><span>'+pct(x.ratio)+'</span></div>';
+  });
+  h+='<div class="line ax"><span class="name"></span><div class="axis"><span style="right:'+pos(0.8)+'">80%</span><span style="right:'+pos(1)+'">100%</span></div><span></span></div>';
+  h+='<p class="note">אורך הפס: כמה מתקציב השלב נוצל. הקו המקווקו: 80% מהתקציב. הקו המלא: 100%, כל התקציב.</p></div>';
+  return h;
+}
+
+/* ---------- מסך 2: דף פרויקט ---------- */
+function viewProject(p){
+  var pc=projectCalc(p.id),st=pc.rows;
+  var ids=st.map(function(x){return x.stage.id;});
+  var costs=db.costs.filter(function(c){return ids.indexOf(c.stageId)>=0;});
+  var h='<p class="crumb"><a href="#/">פרויקטים</a> / '+esc(p.name)+'</p>';
+  h+='<h1>'+conclusion(pc)+'</h1>';
+  if(st.length)h+=chart(pc);
+  h+='<div class="row" style="--c:4">'+cell("פרויקט",esc(p.name),"first")+cell("מזמין",esc(p.client))+cell("סטטוס",esc(p.status))+cell("שכר טרחה מאושר",nis(p.fee))+'</div>';
+  h+='<div class="row" style="--c:5">'+cell("רמזור הפרויקט",light(pc.light),"first")+cell("סך התקציב",nis(pc.budget))+cell("סך הביצוע",nis(pc.actual))+cell("ניצול כולל",pct(pc.ratio))
+    +cell("החריגה הגדולה ביותר",pc.worst?esc(pc.worst.stage.name)+', '+nis(pc.worst.over):'אין שלב שחורג')+'</div>';
+  h+='<div class="bar"><a class="btn main" href="#/p/'+esc(p.id)+'/cost">הוספת עלות</a></div>';
+  h+='<h2>שלבים</h2>';
+  if(!st.length)h+='<p class="empty">אין שלבים. מוסיפים שלב בכפתור שלמטה.</p>';
+  st.forEach(function(x){
+    var s=x.stage;
+    h+='<div class="row" style="--c:7">'
+      +cell("שלב",esc(s.name),"first")
+      +cell("רמזור",light(x.light))
+      +cell("תקציב",nis(x.budget))
+      +cell("עלות בפועל",nis(x.actual))
+      +cell("ניצול",pct(x.ratio))
+      +cell("יתרה",nis(x.balance))
+      +cell("סטטוס",'<select data-stage="'+esc(s.id)+'" aria-label="סטטוס השלב '+esc(s.name)+'">'+options(STAGE_ST,s.status)+'</select>')
+      +'</div>';
+  });
+  h+='<details><summary class="btn">הוספת שלב</summary><form data-form="stage" data-project="'+esc(p.id)+'" novalidate>'
+    +field("שם השלב",'<input name="name" autocomplete="off">')
+    +field('תקציב (ש"ח)','<input name="budget" type="number" min="0" step="1" inputmode="numeric">')
+    +field("סטטוס",'<select name="status">'+options(STAGE_ST,"לא התחיל")+'</select>')
+    +'<p class="msg" role="alert"></p><div class="wide"><button class="btn main" type="submit">שמירת השלב</button></div></form></details>';
+  h+='<h2>עלויות</h2>';
+  if(!costs.length)h+='<p class="empty">עדיין לא נרשמו עלויות בפרויקט הזה.</p>';
+  costs.forEach(function(c){
+    var cs=byId(db.stages,c.stageId),cm=byId(db.people,c.personId);
+    h+='<div class="row" style="--c:5">'+cell("תאריך",dateHe(c.date),"first")+cell("שלב",esc(cs?cs.name:""))+cell("איש מקצוע",esc(cm?cm.name:"לא נרשם"))+cell("סוג",esc(c.type))+cell("סכום",nis(c.amount))+'</div>';
+  });
+  return h;
+}
+
+/* ---------- מסך 3: טופס הוספת עלות ---------- */
+function viewCost(p){
+  var h='<p class="crumb"><a href="#/">פרויקטים</a> / <a href="#/p/'+esc(p.id)+'">'+esc(p.name)+'</a> / הוספת עלות</p>';
+  var st=stagesOf(p.id);
+  function opts(list){return '<option value="">בחירה מהרשימה</option>'+list.map(function(o){return '<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>';}).join("");}
+  h+='<h1>כל עלות נרשמת לשלב אחד ולאיש מקצוע אחד</h1>';
+  if(!st.length)h+='<p class="flash">לפרויקט הזה אין שלבים, ולכן אי אפשר לרשום בו עלות. קודם <a href="#/p/'+esc(p.id)+'">מוסיפים שלב בדף הפרויקט</a>.</p>';
+  if(!db.people.length)h+='<p class="flash">עדיין לא נרשמו אנשי מקצוע, ולכן אי אפשר לרשום עלות. קודם <a href="#/">מוסיפים איש מקצוע במסך הפרויקטים</a>.</p>';
+  h+='<form class="page" data-form="cost" data-project="'+esc(p.id)+'" novalidate>'
+    +field("שלב",'<select name="stage">'+opts(st)+'</select>')
+    +field("איש מקצוע",'<select name="person">'+opts(db.people)+'</select>')
+    +field("תאריך",'<input name="date" type="date" value="'+today()+'">')
+    +field('סכום (ש"ח)','<input name="amount" type="number" min="0" step="1" inputmode="numeric">')
+    +field("סוג העלות",'<select name="type">'+options(TYPES,TYPES[0])+'</select>',"wide")
+    +'<p class="note wide">העלות נרשמת בפרויקט '+esc(p.name)+'.</p>'
+    +'<p class="msg" role="alert"></p>'
+    +'<div class="wide bar"><button class="btn main" type="submit">שמירת העלות</button><a class="btn" href="#/p/'+esc(p.id)+'">ביטול</a></div></form>';
+  return h;
+}
+
+/* ---------- מסך 4: סקירה שבועית ---------- */
+function reviewRows(){
+  return db.projects.map(function(p,i){var c=projectCalc(p.id);return {p:p,i:i,light:c.light,over:c.over};})
+    .sort(function(a,b){return RANK[b.light]-RANK[a.light]||a.i-b.i;});
+}
+function viewReview(){
+  var rows=reviewRows(),sum=0,n=0;
+  rows.forEach(function(r){sum+=r.over;if(r.over>0)n++;});
+  var h='<h1>'+(!rows.length?'אין פרויקטים לסקירה':n?'חריגה של '+nis(sum)+' ב'+(n===1?'פרויקט אחד':'-'+n+' פרויקטים')+', מתוך '+count(rows.length,"פרויקט אחד","פרויקטים"):'אין חריגה מהתקציב באף פרויקט')+'</h1>';
+  h+='<h2>סקירה שבועית</h2>';
+  if(!rows.length)h+='<p class="empty">אין פרויקטים. אפשר לטעון את הדוגמה מחדש.</p>';
+  rows.forEach(function(r){
+    h+='<div class="row rev">'
+      +cell("פרויקט",'<a href="#/p/'+esc(r.p.id)+'">'+esc(r.p.name)+'</a>',"first")
+      +cell("רמזור",light(r.light))
+      +cell("חריגה",nis(r.over))
+      +'<div class="cell"><label>הפעולה הבאה<input data-next="'+esc(r.p.id)+'" value="'+esc(r.p.next||"")+'" autocomplete="off"></label></div>'
+      +'</div>';
+  });
+  h+='<p class="note" style="margin-top:var(--u)">הסדר: קודם אדום, אחר כך צהוב, אחר כך ירוק. חריגה היא הסכום שבו שלבים עברו את התקציב שלהם. הפעולה הבאה נשמרת תוך כדי כתיבה.</p>';
+  if(rows.length)h+='<div class="bar"><button class="btn main" type="button" data-act="csv">ייצוא הסקירה לקובץ CSV</button></div><p class="note" style="margin-top:calc(var(--u)/2)">CSV הוא קובץ טבלה פשוט, שנפתח ב-Excel.</p>';
+  return h;
+}
+function csvCell(v){
+  v=String(v==null?"":v);
+  if(/^[=+\-@\t\r]/.test(v))v="'"+v;
+  return '"'+v.replace(/"/g,'""')+'"';
+}
+function exportCsv(){
+  var lines=[["פרויקט","רמזור",'חריגה (ש"ח)',"הפעולה הבאה"]];
+  reviewRows().forEach(function(r){lines.push([r.p.name,LIGHT[r.light],Math.round(r.over),r.p.next||""]);});
+  var text="\uFEFF"+lines.map(function(l){return l.map(csvCell).join(",");}).join("\r\n")+"\r\n";
+  var url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+  var a=document.createElement("a");
+  a.href=url;a.download="skira-shavuit-"+today()+".csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+
+/* ---------- ניווט ---------- */
+function render(){
+  var parts=location.hash.replace(/^#\/?/,"").split("/");
+  var app=document.getElementById("app"),h,here="list";
+  var p=parts[0]==="p"?byId(db.projects,parts[1]):null;
+  if(parts[0]==="p"&&!p){h='<h1>הפרויקט לא נמצא</h1><p><a href="#/">חזרה לרשימת הפרויקטים</a></p>';}
+  else if(p&&parts[2]==="cost"){h=viewCost(p);}
+  else if(p){h=viewProject(p);}
+  else if(parts[0]==="review"){h=viewReview();here="review";}
+  else{h=viewList();}
+  var top="";
+  if(!storageOk)top+='<p class="flash" role="alert">הדפדפן לא מאפשר שמירה. הנתונים יימחקו כשהדף ייסגר.</p>';
+  if(flash){top+='<p class="flash" role="status">'+esc(flash)+'</p>';flash="";}
+  app.innerHTML=top+h;
+  document.getElementById("nav").innerHTML='<a href="#/"'+(here==="list"?' aria-current="page"':"")+'>פרויקטים</a><a href="#/review"'+(here==="review"?' aria-current="page"':"")+'>סקירה שבועית</a>';
+  window.scrollTo(0,0);
+}
+
+/* ---------- פעולות ---------- */
+function val(f,n){return (f.elements[n].value||"").trim();}
+function fail(f,text){f.querySelector(".msg").textContent=text;return false;}
+var SUBMIT={
+  project:function(f){
+    var name=val(f,"name"),fee=val(f,"fee");
+    if(!name)return fail(f,"חסר שם לפרויקט. בלי שם אי אפשר למצוא אותו ברשימה.");
+    if(fee===""||!(+fee>=0))return fail(f,'חסר שכר טרחה מאושר. כותבים מספר בש"ח, בלי אותיות.');
+    db.projects.push({id:uid("p"),name:name,client:val(f,"client"),status:val(f,"status"),fee:+fee});
+    flash="הפרויקט נשמר.";return true;
+  },
+  person:function(f){
+    var name=val(f,"name"),rate=val(f,"rate");
+    if(!name)return fail(f,"חסר שם לאיש המקצוע.");
+    if(rate===""||!(+rate>=0))return fail(f,'חסר תעריף לשעה. כותבים מספר בש"ח.');
+    db.people.push({id:uid("m"),name:name,role:val(f,"role"),rate:+rate});
+    flash="איש המקצוע נשמר.";return true;
+  },
+  stage:function(f){
+    var name=val(f,"name"),budget=val(f,"budget");
+    if(!name)return fail(f,"חסר שם לשלב.");
+    if(budget===""||!(+budget>=0))return fail(f,'חסר תקציב לשלב. כותבים מספר בש"ח.');
+    db.stages.push({id:uid("s"),projectId:f.dataset.project,name:name,budget:+budget,status:val(f,"status")});
+    flash="השלב נשמר.";return true;
+  },
+  cost:function(f){
+    var date=val(f,"date"),amount=val(f,"amount"),stage=byId(db.stages,val(f,"stage")),person=byId(db.people,val(f,"person"));
+    if(!stage||stage.projectId!==f.dataset.project)return fail(f,"העלות לא נשמרה, כי לא נבחר שלב. כל עלות שייכת לשלב אחד, ובלי שלב אי אפשר לחשב כמה מהתקציב שלו נוצל.");
+    if(!person)return fail(f,"העלות לא נשמרה, כי לא נבחר איש מקצוע. כל עלות משויכת לאיש מקצוע אחד.");
+    if(!date)return fail(f,"חסר תאריך לעלות.");
+    if(amount===""||!(+amount>0))return fail(f,'חסר סכום. כותבים מספר גדול מאפס, בש"ח.');
+    db.costs.push({id:uid("c"),projectId:f.dataset.project,stageId:stage.id,personId:person.id,date:date,amount:+amount,type:val(f,"type")});
+    flash="העלות נשמרה.";
+    location.hash="#/p/"+f.dataset.project;
+    return true;
+  }
+};
+document.addEventListener("submit",function(e){
+  var f=e.target,fn=SUBMIT[f.dataset.form];
+  if(!fn)return;
+  e.preventDefault();
+  var before=location.hash;
+  if(fn(f)){save();if(location.hash===before)render();}
+});
+document.addEventListener("input",function(e){
+  var id=e.target.dataset&&e.target.dataset.next;
+  if(!id)return;
+  var p=byId(db.projects,id);
+  if(p){p.next=e.target.value;save();}
+});
+document.addEventListener("change",function(e){
+  var id=e.target.dataset&&e.target.dataset.stage;
+  if(!id)return;
+  var s=byId(db.stages,id);
+  if(s){s.status=e.target.value;save();flash="סטטוס השלב עודכן.";render();}
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");
+  if(!b)return;
+  if(b.dataset.act==="csv"){exportCsv();return;}
+  if(b.dataset.act==="reload"){
+    if(!confirm("הפעולה מוחקת את כל מה שנשמר בדפדפן, וטוענת את הדוגמה. להמשיך?"))return;
+    try{localStorage.removeItem(KEY);}catch(err){}
+    db=sample();save();
+    flash="הדוגמה נטענה מחדש.";
+    if(location.hash&&location.hash!=="#/")location.hash="#/";else render();
+  }
+});
+window.addEventListener("hashchange",render);
+render();
+})();
+</script>
+</body>
+</html>
