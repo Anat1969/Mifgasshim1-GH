@@ -225,7 +225,7 @@
   function thinkTurns() { return TALK.think.map(function (t, i) { return turnHtml(i + 1, t.t, "chat", t.p, ansHtml(t.a) + '<p class="take"><b>מה לוקחים מכאן:</b> ' + lines(esc(t.take)) + "</p>", true); }).join(""); }
   function buildBack(b) {
     return "<p>" + lines(esc(b.ans)) + '</p><p class="turn-sub">מה רואים כשפותחים את הקובץ</p>' + olHtml(b.see, "see") +
-      '<a class="shot" href="' + b.file + '" target="_blank" rel="noopener"><img src="' + b.img + '" alt="צילום של הכלי אחרי הצעד הזה" loading="lazy"></a>' +
+      window.BUILT_SHOT(b.img, b.file, "הכלי שנבנה") +
       '<p><a class="btn go" href="' + b.file + '" target="_blank" rel="noopener">פתיחת הכלי, כמו שיצא אחרי הפרומפט הזה</a></p>';
   }
   function buildB() {
@@ -639,9 +639,10 @@
     var qb = $("#qaBtn"); if (qb) qb.classList.toggle("on", !!current && key(current) === "guide/qa");
     var isDone = current && done.indexOf(key(current)) !== -1;
     var mark = $("#mark");
-    mark.textContent = isDone ? "בוצע. בטל" : "סמן כבוצע";
-    mark.classList.toggle("on", !!isDone);
-    mark.hidden = true;
+    /* וי קטן אחד, בסרגל שמעל התוכן, לתחנה הנוכחית */
+    var isSt = !!current && current.group !== "open" && current.page !== "home";
+    mark.hidden = !isSt;
+    if (isSt) mark.setAttribute("data-mark", key(current)); else mark.removeAttribute("data-mark");
     $$("[data-mark]").forEach(function (b) {
       var d = done.indexOf(b.getAttribute("data-mark")) !== -1;
       b.textContent = "בוצע"; b.classList.toggle("on", d); b.setAttribute("aria-pressed", String(d));
@@ -720,8 +721,7 @@
     stations().forEach(function (v) {
       var list = pageViews(v.page), nx = list[list.indexOf(v) + 1], end = document.createElement("div");
       end.className = "st-end";
-      end.innerHTML = '<button class="btn" type="button" data-mark="' + key(v) + '">סמן כבוצע</button>' +
-        (nx ? '<a class="btn go" href="#' + key(nx) + '">הלאה: ' + esc(nx.title) + "</a>" : (function () {
+      end.innerHTML = (nx ? '<a class="btn go" href="#' + key(nx) + '">הלאה: ' + esc(nx.title) + "</a>" : (function () {
           var i = RAIL_PAGES.map(function (p) { return p[0]; }).indexOf(v.page), np = RAIL_PAGES[i + 1];
           return np ? '<a class="btn go" href="#' + np[0] + '">הלאה: ' + esc(PAGES[np[0]]) + "</a>" : '<a class="btn go" href="#home">זו התחנה האחרונה. חזרה לדף הבית</a>';
         })());
@@ -744,7 +744,7 @@
         var h1 = $("h1", view);
         if (h1) { h1.insertAdjacentHTML("beforebegin", '<p class="ex-title"><small>' + ex.name + "</small>" + esc(ex.title) + "</p>"); h1.insertAdjacentHTML("afterend", window.EX_HTML(ex, esc)); }
       }
-      if (first && view && !$(".btn.go", view)) box.insertAdjacentHTML("beforeend", '<p class="st-start"><a class="btn go" href="#' + key(first) + '">מתחילים: ' + esc(first.title) + "</a></p>");
+      if (first && view && !$$(".btn.go", view).some(function (g) { return !g.closest(".ex-acts"); })) box.insertAdjacentHTML("beforeend", '<p class="st-start"><a class="btn go" href="#' + key(first) + '">מתחילים: ' + esc(first.title) + "</a></p>");
     });
   }
 
@@ -821,7 +821,7 @@
     /* הכול גלוי כברירת מחדל. "הסתר הכול" נשמר רק כשהמשתמש בחר בו בעצמו. */
     setAllOpen = function (open) {
       document.body.classList.toggle("all", open);
-      $$(".fold").forEach(function (it) { it.classList.toggle("open", open); var t = $(":scope > .fold-t", it); if (t) t.setAttribute("aria-expanded", String(open)); });
+      $$(".fold:not(.fails)").forEach(function (it) { it.classList.toggle("open", open); var t = $(":scope > .fold-t", it); if (t) t.setAttribute("aria-expanded", String(open)); });
       $$(".sec-t").forEach(function (t) { var box = t.nextElementSibling; if (box) box.hidden = !open; t.classList.toggle("open", open); t.setAttribute("aria-expanded", String(open)); });
       $$(".prompt").forEach(function (box) { var pre = $("pre", box), b = $('[data-act="toggle"]', box); if (pre) pre.hidden = !open; if (b) b.textContent = open ? "הסתר" : "הצג"; });
       var fw = $("#fitWrap"), fh = $("#fitToggle"); if (fw && fh) { fw.hidden = !open; fh.classList.toggle("open", open); fh.setAttribute("aria-expanded", String(open)); }

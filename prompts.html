@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>כל הפרומפטים ברצף</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Playpen+Sans+Hebrew:wght@700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --nav: #7a1f2e; --ink: #151515; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Heebo, sans-serif; color: var(--ink); background: #fff; font-size: 17px; line-height: 1.6; }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 18px 80px; }
+  .kick { font-size: 14px; color: #666; margin: 0; }
+  h1 { font-family: "Playpen Sans Hebrew", Heebo, cursive; color: var(--nav); font-size: clamp(34px, 6vw, 60px); line-height: 1.15; margin: 4px 0 10px; }
+  .lead { font-size: 19px; margin: 0 0 18px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+  .btn { font: inherit; font-size: 15px; border: 0; cursor: pointer; padding: 9px 16px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,.28); transition: transform .15s, box-shadow .15s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .btn:active { transform: translateY(0); }
+  .btn.go { background: var(--nav); color: #fff; font-weight: 500; }
+  .op { font-family: Rubik, Heebo, sans-serif; font-size: 15px; color: #333; }
+  h2 { font-size: 15px; font-weight: 700; color: #555; margin: 34px 0 0; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  .p { margin: 22px 0; }
+  .p-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .p-h .n { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; background: var(--nav); color: #fff; font-size: 15px; }
+  .p-h b { font-size: 19px; }
+  .p-h .tag { font-size: 13px; border: 1px solid var(--ink); padding: 1px 8px; }
+  .p-h .btn { margin-inline-start: auto; padding: 5px 12px; font-size: 14px; }
+  pre { margin: 0; white-space: pre-wrap; font: inherit; background: #f4f4f2; padding: 14px 16px; border-inline-start: 4px solid var(--ink); }
+  .note { font-size: 14px; color: #555; background: #faf6e6; padding: 10px 14px; margin-top: 30px; }
+  @media print { .acts, .p-h .btn { display: none; } .p { break-inside: avoid; } }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script src="assets/prompts-a.js"></script>
+<script src="assets/prompts-b.js"></script>
+<script src="assets/talk-a.js"></script>
+<script>
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var id = /[?&]m=b/.test(location.search) ? "b" : "a", T = window.TALK_A || { think: [] };
+  var SETS = {
+    a: { name: "תרגיל א", title: "ניהול הסטודיו", prod: "built/studio.html", back: "index.html#b",
+      lead: "שבעה טקסטים, לפי הסדר. מעתיקים אחד, מדביקים, שולחים, ובודקים. רק אז עוברים לבא.",
+      groups: [
+        ["ב-Claude: פותחים פרויקט בשם \"ניהול הסטודיו\"", [["הוראות הפרויקט", "Claude · הוראות הפרויקט", T.project]]],
+        ["ב-Claude, בשיחה בתוך הפרויקט: חושבים", T.think.map(function (t) { return [t.t, "Claude · שיחה", t.p]; })],
+        ["ב-Claude Code, בתיקייה ריקה: בונים", (window.MVP_PROMPTS || []).map(function (m) { return [m.t, "Claude Code · בנייה", m.x]; })]],
+      note: "שלושת פרומפטי הבנייה הורצו כלשונם, אחד אחרי השני, והכלי שיצא מהם מוצג בכפתור שלמעלה. נוסח הוראות הפרויקט הוא הצעה שלא נבדקה בהרצה." },
+    b: { name: "תרגיל ב", title: "מבחן התב\"ע", prod: "built/index.html", back: "index.html#a",
+      lead: "שישה פרומפטים, לפי הסדר. מעתיקים אחד, מדביקים ב-Claude Code, שולחים, ובודקים. רק אז עוברים לבא.",
+      groups: [["ב-Claude Code: בונים", (window.BUILD_PROMPTS || []).map(function (m) { return [m.t, "Claude Code · בנייה", m.x]; })]],
+      note: "ששת הפרומפטים הורצו כלשונם, אחד אחרי השני, והאפליקציה שיצאה מהם מוצגת בכפתור שלמעלה." }
+  }, S = SETS[id], all = [], n = 0;
+  var h = '<p class="kick">' + S.name + ' · כל הפרומפטים ברצף</p><h1>' + esc(S.title) + '</h1><p class="lead">' + esc(S.lead) + "</p>" +
+    '<p class="acts"><a class="btn go" href="' + S.prod + '" target="_blank" rel="noopener">פתיחת הממשק שנבנה מהפרומפטים האלה</a><button class="btn" type="button" id="dl">הורדה כקובץ</button><button class="btn" type="button" onclick="print()">הדפסה</button><a class="btn" href="' + S.back + '">חזרה לתרגיל</a></p>';
+  S.groups.forEach(function (g) {
+    h += "<h2>" + esc(g[0]) + "</h2>";
+    g[1].forEach(function (p) { n++; all.push(n + ". " + p[0] + " (" + p[1] + ")\n\n" + p[2]);
+      h += '<div class="p"><div class="p-h"><span class="n">' + n + "</span><b>" + esc(p[0]) + '</b><span class="tag">' + esc(p[1]) + '</span><button class="btn" type="button" data-i="' + (n - 1) + '">העתק</button></div><pre>' + esc(p[2]) + "</pre></div>"; });
+  });
+  h += '<p class="note">' + esc(S.note) + "</p>";
+  document.title = S.name + ": כל הפרומפטים ברצף";
+  var m = document.getElementById("m"); m.innerHTML = h;
+  var pres = m.querySelectorAll("pre");
+  m.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-i]"); if (!b) return;
+    var t = pres[+b.getAttribute("data-i")].textContent;
+    function ok() { b.textContent = "הועתק"; setTimeout(function () { b.textContent = "העתק"; }, 1500); }
+    function old() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (x) { b.textContent = "ההעתקה נחסמה"; } ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
+  });
+  document.getElementById("dl").addEventListener("click", function () {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + S.name + ": " + S.title + "\nכל הפרומפטים ברצף\n\n" + all.join("\n\n----------\n\n") + "\n"], { type: "text/plain;charset=utf-8" }));
+    a.download = "prompts-" + id + ".txt"; document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
+</body>
+</html>
