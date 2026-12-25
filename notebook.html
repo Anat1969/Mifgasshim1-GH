@@ -17,9 +17,10 @@
 
 <header class="top" dir="rtl">
   <a class="brand" href="index.html#home" aria-label="בינה מלאכותית לאדריכלים, לדף הבית"><svg class="mark" viewBox="-1 -1 57 36" aria-hidden="true"><g fill="none" stroke="#151515" stroke-width=".9"><rect x="0" y="0" width="55" height="34"/><path d="M34 0V34M34 21H55M42 21V34M34 26H42M39 21V26M39 24H42" stroke="#8a8a8a" stroke-width=".7"/><path d="M0 34A34 34 0 0 1 34 0A21 21 0 0 1 55 21A13 13 0 0 1 42 34A8 8 0 0 1 34 26A5 5 0 0 1 39 21A3 3 0 0 1 42 24" stroke-width="1.6" stroke-linecap="round"/></g><rect x="39" y="24" width="3" height="2" fill="#151515"/></svg><span>בינה מלאכותית לאדריכלים</span></a>
-  <nav class="tabs" aria-label="הדפים">
-    <a class="btn" href="index.html#a"><b>מפגש ב</b><small>מבחן התב"ע</small></a>
-    <a class="btn on" href="#top"><b>המחברת</b><small>שלב אחרי שלב</small></a>
+  <nav class="tabs" aria-label="המחברות">
+    <a class="btn" data-m="a" href="notebook.html?m=a"><b>מחברת א</b><small>ניהול הסטודיו</small></a>
+    <a class="btn" data-m="b" href="notebook.html"><b>מחברת ב</b><small>מבחן התב"ע</small></a>
+    <a class="btn" data-m="c" href="notebook.html?m=c"><b>מחברת ג</b><small>מהחלופה למודל</small></a>
   </nav>
   <span class="grow"></span>
   <span id="progress" title="שלבים שסומנו"></span>
@@ -28,25 +29,26 @@
 </header>
 
 <main class="page" id="top">
-  <p class="kick">מפגש ב · מחברת התרגיל</p>
-  <h1>מבחן התב"ע</h1>
-  <p class="lead"><mark>בונים אפליקציה אחת, שלב אחרי שלב.</mark></p>
+  <p class="kick" id="kick"></p>
+  <h1 id="title"></h1>
+  <p class="lead"><mark id="lead"></mark></p>
   <p class="lead">בכל שלב: קוראים, עושים, משווים לדוגמה, ומסמנים וי.</p>
   <ol class="chain">
-    <li><span>קלט</span>תב"ע ומספר מגרש</li>
-    <li class="out"><span>פלט</span>חלופת בינוי נבחרת, עם נימוק</li>
+    <li><span>קלט</span><b id="cin"></b></li>
+    <li class="out"><span>פלט</span><b id="cout"></b></li>
   </ol>
-  <p class="start"><a class="btn bx" id="goNext" href="#shlav-1">התחלה: שלב 1</a></p>
+  <p class="start"><a class="btn bx" id="goNext" href="#shlav-1">התחלה: שלב 1</a> <a class="back" id="back" href="index.html">חזרה למפגש באפליקציה</a></p>
 
   <ol class="shlavim" id="steps"></ol>
 
   <section class="end" id="end">
     <h2>התוצאה הסופית</h2>
     <p id="endLine"></p>
-    <a class="shot" href="assets/nb/out-6.jpg" target="_blank" rel="noopener"><img src="assets/nb/out-6.jpg" alt="האפליקציה הגמורה: שלוש חלופות והכרעה" loading="lazy"></a>
+    <div id="endShot"></div>
   </section>
 </main>
 
+<script src="assets/prompts-a.js"></script>
 <script src="assets/prompts-b.js"></script>
 <script src="assets/notebook.js"></script>
 </body>

@@ -5,7 +5,7 @@
 - כתובת חיה: https://mifgasshim1-gh.vercel.app
 - קוד: https://github.com/Anat1969/Mifgasshim1-GH
 
-- מחברת התרגיל של מפגש ב: https://mifgasshim1-gh.vercel.app/notebook.html (סרטונים: `videos/README.md`)
+- מחברות התרגיל: מפגש ב https://mifgasshim1-gh.vercel.app/notebook.html, מפגש א `?m=a`, מפגש ג `?m=c` (סרטונים: `videos/README.md`)
 
 ## הרצה מקומית
 
