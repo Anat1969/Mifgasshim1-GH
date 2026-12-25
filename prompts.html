@@ -44,6 +44,7 @@
   #set h2:first-of-type { margin-top: 8px; }
   #set ol { padding-inline-start: 22px; margin: 8px 0; }
   #set li { margin: 5px 0; }
+  #set figure.built { margin: 12px 0; }
   #set .x { float: inline-end; }
   @media print { #setBtn { display: none; } #set { position: static; width: auto; box-shadow: none; display: block !important; } }
   .note { font-size: 14px; color: #555; background: #faf6e6; padding: 10px 14px; margin-top: 30px; }
@@ -74,7 +75,16 @@
   <p class="op">הקובץ מבקש ממשק מינימליסטי אדריכלי, ובסוף כל בנייה הצעה אחת לשיפור. ב-Claude מדביקים אותו בהוראות של הפרויקט. ב-Claude Code שומרים אותו בתיקייה, בשם CLAUDE.md.</p>
   <p class="acts"><button class="btn go" type="button" id="setDl">הורדת הקובץ</button><button class="btn" type="button" id="setCopy">העתקה</button></p>
   <pre id="setEx"></pre>
-  <p class="note" id="setRun">כמה זה מדויק: הקובץ מכוון את הבינה, ולא קובע כל פרט. שתי הרצות ייראו דומות, ולא זהות. הכלי שמוצג בדף הזה נבנה בלי הקובץ, מהפרומפטים בלבד.</p>
+  <h2>ההוכחה: מה הקובץ נתן בהרצה</h2>
+  <ol>
+    <li>אותם שלושה פרומפטי בנייה הורצו שוב, כלשונם, אצל סוכן שקיבל רק אותם ואת הקובץ הזה.</li>
+    <li>היכולות זהות, וגם המספרים: 109%, 100%, 72%, פרויקט ב-91%, וחריגה של 8,000 ש"ח.</li>
+    <li>הממשק שונה: לבן ושחור, קווים דקים, ובראש כל מסך שורה שאומרת את המסקנה.</li>
+    <li>בסוף הבינה הציעה שיפור אחד, כמו שהקובץ מבקש: גיבוי של כל הנתונים לקובץ.</li>
+  </ol>
+  <p class="acts"><a class="btn go" href="built/studio-md.html" target="_blank" rel="noopener">פתיחת הכלי שנבנה עם הקובץ</a></p>
+  <div id="setRun"></div>
+  <p class="note">הקובץ מכוון את הבינה, ולא קובע כל פרט. הרצה אחרת תיתן ממשק דומה, ולא זהה.</p>
   <h2>איך משפרים אותו</h2>
   <ol>
     <li>מחליפים את שלוש השורות של "ה-DNA שלי" בשלכם: מקורות השראה, דרך עבודה, ומה חשוב לכם בכלי.</li>
@@ -139,6 +149,7 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
   if (location.hash === "#hagdarot") setOpen(true);
   document.getElementById("setEx").textContent = window.SETTINGS_MD;
+  document.getElementById("setRun").innerHTML = window.BUILT_SHOT("assets/nb/md-1.jpg", "built/studio-md.html", "עם קובץ ההגדרות: רשימת הפרויקטים") + window.BUILT_SHOT("assets/nb/md-2.jpg", "built/studio-md.html", "עם קובץ ההגדרות: דף פרויקט") + window.BUILT_SHOT("assets/nb/fa-2.jpg", "built/studio.html", "בלי הקובץ: אותו דף פרויקט");
   document.getElementById("setDl").addEventListener("click", function () { var u = URL.createObjectURL(new Blob([window.SETTINGS_MD + "\n"], { type: "text/markdown;charset=utf-8" })), l = document.createElement("a"); l.href = u; l.download = "CLAUDE.md"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); });
   document.getElementById("setCopy").addEventListener("click", function () { var b = this, t = document.getElementById("setEx").textContent;
     function ok() { b.textContent = "הועתק"; setTimeout(function () { b.textContent = "העתקה"; }, 1500); }
