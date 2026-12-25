@@ -64,53 +64,38 @@
     <li>ב-Claude הן יושבות בהגדרות האישיות, או בהוראות של הפרויקט.</li>
     <li>ב-Claude Code הן יושבות בקובץ טקסט בתיקייה, בשם CLAUDE.md.</li>
   </ol>
-  <h2>אצל ענת</h2>
+  <h2>הבעיה: אותו פרומפט, ממשק אחר</h2>
   <ol>
-    <li>כללי השפה, העיצוב והבדיקה שלה הם חלק מההגדרות ומקובץ MD פרטי.</li>
-    <li>לכן הפרומפטים שלה יכולים להיות קצרים: היא כותבת רק מה חדש.</li>
-    <li>למי שאין הגדרות כאלה, אותם כללים צריכים להופיע בפרומפט עצמו.</li>
+    <li>הפרומפט קובע <b>מה הכלי עושה</b>. ההגדרות קובעות <b>איך הוא נראה ומתנהג</b>.</li>
+    <li>בלי הגדרות, הבינה מחליטה לבד על צבעים, גופנים וסדר. כל הרצה תיראה קצת אחרת.</li>
+    <li>לכן מי שרוצה ממשק נקי וקבוע צריך קובץ הגדרות משלו.</li>
   </ol>
-  <h2>ומה קרה בהרצה שלנו</h2>
+  <h2>קובץ הגדרות להתחלה</h2>
+  <p class="op">הקובץ מבקש ממשק מינימליסטי אדריכלי, ובסוף כל בנייה הצעה אחת לשיפור. ב-Claude מדביקים אותו בהוראות של הפרויקט. ב-Claude Code שומרים אותו בתיקייה, בשם CLAUDE.md.</p>
+  <p class="acts"><button class="btn go" type="button" id="setDl">הורדת הקובץ</button><button class="btn" type="button" id="setCopy">העתקה</button></p>
+  <pre id="setEx"></pre>
+  <p class="note" id="setRun">כמה זה מדויק: הקובץ מכוון את הבינה, ולא קובע כל פרט. שתי הרצות ייראו דומות, ולא זהות. הכלי שמוצג בדף הזה נבנה בלי הקובץ, מהפרומפטים בלבד.</p>
+  <h2>איך משפרים אותו</h2>
   <ol>
-    <li>הסוכן שבנה את הכלי לא קיבל שום הגדרות.</li>
-    <li>לכן פרומפטי הבנייה שכאן מלאים: השפה, הקובץ האחד, השמירה בדפדפן, העיצוב והבדיקה כתובים בתוכם.</li>
-    <li>מי שמעתיק אותם כלשונם לא צריך הגדרות כדי לקבל את אותו כלי.</li>
+    <li>מחליפים את שלוש השורות של "ה-DNA שלי" בשלכם: מקורות השראה, דרך עבודה, ומה חשוב לכם בכלי.</li>
+    <li>כל פעם שמתקנים את הבינה, מוסיפים שורה לקובץ. כך התיקון לא חוזר.</li>
+    <li>מוחקים שורה שלא משנה דבר. קובץ קצר נקרא טוב יותר.</li>
   </ol>
-  <h2>דוגמה למבנה</h2>
-  <p class="op">הדוגמה מרכזת את הכללים שכתובים בפרומפטי הבנייה. מדביקים אותה בהוראות של הפרויקט, או שומרים אותה כקובץ CLAUDE.md.</p>
-  <p class="acts"><button class="btn" type="button" id="setCopy">העתקת הדוגמה</button></p>
-  <pre id="setEx"># הגדרות אפיון: כלים למשרד
-
-## מי אני
-אני מנהלת משרד אדריכלות, בלי רקע בתכנות.
-
-## שפה
-עברית, מימין לשמאל.
-משפטים קצרים, ובלי מונח מקצועי בלי הסבר.
-
-## עיצוב
-לבן, אפור ושחור. צבע רק לרמזור: ירוק, צהוב, אדום.
-בלי אייקונים.
-המסכים נוחים גם בטלפון.
-
-## איך בונים
-קובץ HTML אחד שעומד בפני עצמו, בלי שרת ובלי התקנות.
-הנתונים נשמרים בדפדפן.
-תמיד יש פרויקט לדוגמה, וכפתור "טעינת הדוגמה מחדש".
-
-## איך בודקים
-בסוף כל שינוי: עבור על כל כפתור ומסך, ותקן מה שלא עובד.
-כתוב לי מה בנית, ומה לא בדקת.
-
-## איך מוסרים
-תן לי את הקובץ להורדה.
-הסבר בשלוש שורות איך פותחים אותו במחשב.</pre>
-  <p class="note">עם הגדרות כאלה אפשר לקצר את הפרומפטים. הגרסה המקוצרת לא הורצה, ולכן הפרומפטים שכאן נשארים מלאים.</p>
+  <h2>ההגדרות של ענת, ואיך הן השפיעו</h2>
+  <ol>
+    <li>הן פתוחות לקריאה: <a href="https://github.com/Anat1969/Claude-GH" target="_blank" rel="noopener">הכללים של ענת</a>.</li>
+    <li>הן עיצבו את <b>אפליקציית הלימוד הזו</b>, ולא את הכלי שנבנה מהפרומפטים.</li>
+    <li>מהן הגיעו: לבן, אפור ושחור, וצבע רק כמידע.</li>
+    <li>מהן הגיעו: כותרת שאומרת מסקנה, כל משפט בשורה חדשה, וסעיפים ממוספרים.</li>
+    <li>מהן הגיעו: "מה הכלי לא עושה", וההפרדה בין מה שנבדק למה שלא נבדק.</li>
+    <li>הן ארוכות ואישיות, ונכתבו תיקון אחרי תיקון. לכן לא מעתיקים אותן: מתחילים מהקובץ הקצר, ומוסיפים.</li>
+  </ol>
 </aside>
 <script src="assets/prompts-a.js"></script>
 <script src="assets/prompts-b.js"></script>
 <script src="assets/talk-a.js"></script>
 <script src="assets/exercises.js"></script>
+<script src="assets/settings.js"></script>
 <script>
 (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -153,8 +138,10 @@
   document.getElementById("setX").addEventListener("click", function () { setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
   if (location.hash === "#hagdarot") setOpen(true);
+  document.getElementById("setEx").textContent = window.SETTINGS_MD;
+  document.getElementById("setDl").addEventListener("click", function () { var u = URL.createObjectURL(new Blob([window.SETTINGS_MD + "\n"], { type: "text/markdown;charset=utf-8" })), l = document.createElement("a"); l.href = u; l.download = "CLAUDE.md"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); });
   document.getElementById("setCopy").addEventListener("click", function () { var b = this, t = document.getElementById("setEx").textContent;
-    function ok() { b.textContent = "הועתק"; setTimeout(function () { b.textContent = "העתקת הדוגמה"; }, 1500); }
+    function ok() { b.textContent = "הועתק"; setTimeout(function () { b.textContent = "העתקה"; }, 1500); }
     function old() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (x) {} ta.remove(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old(); });
   document.getElementById("dl").addEventListener("click", function () {

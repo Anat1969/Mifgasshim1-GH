@@ -840,6 +840,10 @@ body[data-cmode="example"] [data-only="clive"], body:not([data-cmode="example"])
 .ex-sub { font-size: 13px; color: #666; }
 .ex-out { font-size: 16px; font-weight: 500; }
 @media (max-width: 1000px) { .ex-grid { grid-template-columns: 1fr; } }
+.ex-demo { margin-top: 14px; padding: 14px 18px; background: #fff; border: 0; border-inline-start: 4px solid #151515; box-shadow: 0 0 0 1px #d9d9d6; }
+.ex-demo h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+.ex-demo ol { margin: 0; padding-inline-start: 22px; font-size: 15px; line-height: 1.6; }
+.ex-demo li { margin-bottom: 4px; }
 
 /* תרגיל א כשיחה: מה כותבים, ומה חוזר */
 .view.talk h2 { font-size: 20px; font-weight: 700; margin: 26px 0 10px; }
