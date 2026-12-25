@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ניהול פרויקטים במשרד</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:#fff;color:#111;line-height:1.5}
+header{display:flex;gap:24px;align-items:center;padding:14px 24px;border-bottom:1px solid #ccc;flex-wrap:wrap}
+header strong{font-size:18px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+a{color:#111}
+main{max-width:1100px;margin:0 auto;padding:24px}
+h1{font-size:26px;margin:0 0 8px}
+h2{font-size:19px;margin:28px 0 10px}
+.sub{color:#555;margin:0 0 16px}
+.wrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:right;padding:9px 10px;border-bottom:1px solid #ddd;vertical-align:middle}
+th{background:#f2f2f2;font-weight:700}
+form.f{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;background:#f5f5f5;padding:14px}
+form.f label{display:flex;flex-direction:column;font-size:14px;gap:4px;flex:1 1 160px;min-width:0}
+input,select,button{font:inherit;padding:8px 10px;border:1px solid #999;background:#fff;color:#111;border-radius:0;max-width:100%}
+button,.btn{background:#111;color:#fff;border:1px solid #111;cursor:pointer;text-decoration:none;padding:8px 14px;display:inline-block}
+button.sec{background:#fff;color:#111}
+.msg{padding:10px 14px;border:1px solid #111;margin:12px 0;background:#f5f5f5}
+.msg:empty{display:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.light{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #111}
+.dot.red{background:#d21f1f}.dot.yellow{background:#f2c200}.dot.green{background:#1e9e4a}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.summary div{background:#f2f2f2;padding:10px 14px;flex:1 1 150px}
+.summary b{display:block;font-size:20px}
+
+.conclusion{font-size:20px;font-weight:700;margin:20px 0 10px;padding:10px 14px;background:#f2f2f2;border-right:4px solid #111}
+.chart{margin:0 0 20px;padding:26px 0 4px}
+.crow{display:grid;grid-template-columns:120px 1fr 64px;gap:10px;align-items:center;margin:8px 0}
+.cname{font-size:14px;overflow-wrap:anywhere}
+.track{position:relative;height:22px;background:#eee}
+.bar{position:absolute;top:0;bottom:0;right:0;background:#555}
+.mark{position:absolute;top:-6px;bottom:-6px;width:0;border-right:2px dashed #111}
+.mark.full{border-right-style:solid}
+.mark span{position:absolute;top:-18px;right:-14px;font-size:12px;white-space:nowrap}
+.cval{font-size:14px;display:flex;gap:6px;align-items:center}
+#reviewTable input{width:100%;min-width:180px}
+@media(max-width:600px){main{padding:14px}header{padding:12px 14px}.crow{grid-template-columns:76px 1fr 58px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <strong>ניהול פרויקטים במשרד</strong>
+  <nav><a href="#projects">פרויקטים</a><a href="#review">סקירה שבועית</a></nav>
+</header>
+<main id="app"></main>
+<script>
+var KEY='studio-office-v1';
+var PROJECT_STATUS=['פעיל','מושהה','הסתיים'];
+var STAGE_STATUS=['לא התחיל','בתהליך','נסגר'];
+var COST_TYPES=['שעות צוות','יועץ','הוצאה ישירה'];
+var db;
+
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nis(n){var v=Math.round(Number(n)||0);return (v<0?'\u200e-':'')+Math.abs(v).toLocaleString('he-IL')+' ש"ח';}
+function opts(list,sel){return list.map(function(o){return '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>';}).join('');}
+
+function seed(){
+  return {
+    projects:[{id:'p-sample',name:'בית פרטי',client:'מזמין לדוגמה',status:'פעיל',fee:180000}],
+    stages:[
+      {id:'s1',projectId:'p-sample',name:'תכנון',budget:90000,status:'לא התחיל'},
+      {id:'s2',projectId:'p-sample',name:'היתר',budget:30000,status:'לא התחיל'},
+      {id:'s3',projectId:'p-sample',name:'ליווי ביצוע',budget:50000,status:'לא התחיל'},
+      {id:'s4',projectId:'p-sample',name:'סגירה ומסירה',budget:10000,status:'לא התחיל'}
+    ],
+    pros:[],
+    costs:[]
+  };
+}
+function load(){
+  try{db=JSON.parse(localStorage.getItem(KEY));}catch(e){db=null;}
+  if(!db||!db.projects){db=seed();}
+  if(!db.v2){
+    db.v2=true;
+    var sp=db.projects.find(function(x){return x.id==='p-sample';});
+    if(sp&&!db.costs.some(function(c){return c.projectId==='p-sample';})){
+      var st={s1:'נסגר',s2:'נסגר',s3:'בתהליך',s4:'לא התחיל'};
+      db.stages.forEach(function(s){if(st[s.id]){s.status=st[s.id];}});
+      db.pros.push({id:'pro1',name:'אדריכלית המשרד',role:'אדריכלית',rate:250},{id:'pro2',name:'יועץ קונסטרוקציה',role:'יועץ',rate:400});
+      db.costs.push(
+        {id:'c1',projectId:'p-sample',stageId:'s1',proId:'pro1',date:'2026-03-31',amount:70000,type:'שעות צוות'},
+        {id:'c2',projectId:'p-sample',stageId:'s1',proId:'pro2',date:'2026-04-30',amount:28000,type:'יועץ'},
+        {id:'c3',projectId:'p-sample',stageId:'s2',proId:'pro1',date:'2026-06-30',amount:30000,type:'שעות צוות'},
+        {id:'c4',projectId:'p-sample',stageId:'s3',proId:'pro1',date:'2026-10-31',amount:36000,type:'שעות צוות'}
+      );
+    }
+  }
+  save();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+
+function stagesOf(pid){return db.stages.filter(function(s){return s.projectId===pid;});}
+function costsOf(pid){return db.costs.filter(function(c){return c.projectId===pid;});}
+function budgetOf(pid){return stagesOf(pid).reduce(function(a,s){return a+Number(s.budget||0);},0);}
+var LIGHT_NAME={red:'אדום',yellow:'צהוב',green:'ירוק'};
+function pctText(x){return isFinite(x)?Math.round(x)+'%':'אין תקציב';}
+function lightHtml(l){return '<span class="light" data-light="'+l+'"><span class="dot '+l+'"></span>'+LIGHT_NAME[l]+'</span>';}
+function stageCalc(s){
+  var actual=db.costs.filter(function(c){return c.stageId===s.id;}).reduce(function(a,c){return a+Number(c.amount||0);},0);
+  var budget=Number(s.budget||0);
+  var pct=budget>0?actual/budget*100:(actual>0?Infinity:0);
+  var light=pct>100?'red':((pct>80&&s.status!=='נסגר')?'yellow':'green');
+  return {actual:actual,budget:budget,pct:pct,balance:budget-actual,light:light};
+}
+function projectCalc(pid){
+  var st=stagesOf(pid),budget=0,actual=0,worst=null,worstOver=0,light='green';
+  st.forEach(function(s){
+    var c=stageCalc(s);budget+=c.budget;actual+=c.actual;
+    if(c.actual-c.budget>worstOver){worstOver=c.actual-c.budget;worst=s;}
+    if(c.light==='red'){light='red';}else if(c.light==='yellow'&&light!=='red'){light='yellow';}
+  });
+  var pct=budget>0?actual/budget*100:(actual>0?Infinity:0);
+  return {budget:budget,actual:actual,pct:pct,worst:worst,worstOver:worstOver,light:light};
+}
+function conclusion(pid){
+  var st=stagesOf(pid),pc=projectCalc(pid);
+  if(!st.length){return 'אין עדיין שלבים בפרויקט.';}
+  if(pc.worst){return 'שלב '+pc.worst.name+' חרג ב-'+nis(pc.worstOver)+'.';}
+  var near=st.filter(function(s){return stageCalc(s).light==='yellow';}).sort(function(a,b){return stageCalc(b).pct-stageCalc(a).pct;})[0];
+  if(near){return 'שלב '+near.name+' מתקרב לתקציב: '+pctText(stageCalc(near).pct)+' ניצול.';}
+  return 'כל השלבים בתקציב.';
+}
+function chartHtml(pid){
+  var st=stagesOf(pid);
+  if(!st.length){return '';}
+  var max=120;
+  st.forEach(function(s){var c=stageCalc(s);if(isFinite(c.pct)&&c.pct>max){max=Math.ceil(c.pct/10)*10;}});
+  var rows=st.map(function(s){
+    var c=stageCalc(s),w=isFinite(c.pct)?Math.min(c.pct,max)/max*100:100;
+    return '<div class="crow"><div class="cname">'+esc(s.name)+'</div><div class="track"><div class="bar" style="width:'+w.toFixed(2)+'%"></div>'+
+    '<div class="mark" style="right:'+(80/max*100).toFixed(2)+'%"></div><div class="mark full" style="right:'+(100/max*100).toFixed(2)+'%"></div></div>'+
+    '<div class="cval"><span class="dot '+c.light+'"></span>'+pctText(c.pct)+'</div></div>';
+  }).join('');
+  var head='<div class="crow"><div></div><div class="track" style="height:0;background:none"><div class="mark" style="right:'+(80/max*100).toFixed(2)+'%;top:0;bottom:0"><span>80%</span></div><div class="mark full" style="right:'+(100/max*100).toFixed(2)+'%;top:0;bottom:0"><span>100%</span></div></div><div></div></div>';
+  return '<div class="chart" id="stageChart" aria-label="גרף ניצול תקציב לפי שלב">'+head+rows+'</div>';
+}
+var LIGHT_ORDER={red:0,yellow:1,green:2};
+function deviationText(d){return d>0?'חריגה של '+nis(d):(d<0?nis(-d)+' מתחת לתקציב':'בדיוק בתקציב');}
+function reviewRows(){
+  return db.projects.map(function(p,i){var pc=projectCalc(p.id);return {p:p,i:i,light:pc.light,dev:pc.actual-pc.budget};})
+    .sort(function(a,b){return LIGHT_ORDER[a.light]-LIGHT_ORDER[b.light]||a.i-b.i;});
+}
+function exportCsv(){
+  function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+  var lines=[['פרויקט','סטטוס','סטייה מהתקציב (ש"ח)','הפעולה הבאה'].map(q).join(',')];
+  reviewRows().forEach(function(r){lines.push([r.p.name,LIGHT_NAME[r.light],Math.round(r.dev),r.p.nextAction||''].map(q).join(','));});
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='skira-shvuit-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+
+function viewProjects(){
+  var rows=db.projects.map(function(p){
+    return '<tr><td><a href="#project/'+p.id+'">'+esc(p.name)+'</a></td><td>'+esc(p.client)+'</td><td>'+esc(p.status)+'</td><td>'+nis(p.fee)+'</td><td>'+nis(budgetOf(p.id))+'</td>'+'<td>'+nis(projectCalc(p.id).actual)+'</td><td>'+pctText(projectCalc(p.id).pct)+'</td>'+'</tr>';
+  }).join('');
+  var pros=db.pros.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.role)+'</td><td>'+nis(p.rate)+'</td></tr>';}).join('');
+  return '<h1>רשימת פרויקטים</h1>'+
+  '<div class="wrap"><table id="projectsTable"><thead><tr><th>פרויקט</th><th>מזמין</th><th>סטטוס</th><th>שכר טרחה מאושר</th><th>תקציב (סכום השלבים)</th>'+'<th>ביצוע</th><th>ניצול כולל</th>'+'</tr></thead><tbody>'+(rows||'<tr><td colspan="7">אין פרויקטים עדיין.</td></tr>')+'</tbody></table></div>'+
+  '<h2>פרויקט חדש</h2>'+
+  '<form class="f" id="addProject"><label>שם<input name="name" required></label><label>מזמין<input name="client"></label><label>סטטוס<select name="status">'+opts(PROJECT_STATUS)+'</select></label><label>שכר טרחה מאושר (ש"ח)<input name="fee" type="number" min="0" step="1" required></label><button>הוספת פרויקט</button></form>'+
+  '<h2>אנשי מקצוע</h2>'+
+  '<div class="wrap"><table id="prosTable"><thead><tr><th>שם</th><th>תפקיד</th><th>תעריף לשעה</th></tr></thead><tbody>'+(pros||'<tr><td colspan="3">אין אנשי מקצוע עדיין.</td></tr>')+'</tbody></table></div>'+
+  '<form class="f" id="addPro"><label>שם<input name="name" required></label><label>תפקיד<input name="role"></label><label>תעריף לשעה (ש"ח)<input name="rate" type="number" min="0" step="1"></label><button>הוספת איש מקצוע</button></form>';
+}
+
+function viewProject(id){
+  var p=db.projects.find(function(x){return x.id===id;});
+  if(!p){return '<h1>הפרויקט לא נמצא</h1><p><a href="#projects">חזרה לרשימת הפרויקטים</a></p>';}
+  var st=stagesOf(id);
+  var pc=projectCalc(id);
+  var rows=st.map(function(s){
+    var c=stageCalc(s);
+    return '<tr data-stage="'+esc(s.name)+'"><td>'+esc(s.name)+'</td><td>'+nis(s.budget)+'</td>'+'<td>'+nis(c.actual)+'</td><td data-pct>'+pctText(c.pct)+'</td><td>'+nis(c.balance)+'</td><td>'+lightHtml(c.light)+'</td>'+'<td><select data-stage-status="'+s.id+'" aria-label="סטטוס השלב">'+opts(STAGE_STATUS,s.status)+'</select></td></tr>';
+  }).join('');
+  var costs=costsOf(id).map(function(c){
+    return '<tr><td>'+esc(c.date)+'</td><td>'+nis(c.amount)+'</td><td>'+esc(c.type)+'</td>'+'<td>'+esc((db.stages.find(function(s){return s.id===c.stageId;})||{}).name||'')+'</td><td>'+esc((db.pros.find(function(x){return x.id===c.proId;})||{}).name||'')+'</td>'+'</tr>';
+  }).join('');
+  return '<p><a href="#projects">חזרה לרשימת הפרויקטים</a></p>'+
+  '<h1>'+esc(p.name)+'</h1>'+
+  '<p class="sub">מזמין: '+esc(p.client)+' | סטטוס: '+esc(p.status)+' | שכר טרחה מאושר: '+nis(p.fee)+' | תקציב (סכום השלבים): '+nis(budgetOf(id))+'</p>'+
+  '<div class="summary" id="projectSummary"><div>סך התקציב<b data-k="budget">'+nis(pc.budget)+'</b></div><div>סך הביצוע<b data-k="actual">'+nis(pc.actual)+'</b></div><div>ניצול כולל<b data-k="pct">'+pctText(pc.pct)+'</b></div><div>השלב שחורג הכי הרבה<b data-k="worst">'+(pc.worst?esc(pc.worst.name)+' ('+nis(pc.worstOver)+')':'אין שלב חורג')+'</b></div></div>'+
+  '<p class="conclusion" id="conclusion">'+esc(conclusion(id))+'</p>'+chartHtml(id)+
+  '<div class="row"><a class="btn" href="#cost/'+id+'">הוספת עלות</a></div>'+
+  '<h2>שלבים</h2>'+
+  '<div class="wrap"><table id="stagesTable"><thead><tr><th>שלב</th><th>תקציב</th>'+'<th>עלות בפועל</th><th>ניצול</th><th>יתרה</th><th>רמזור</th>'+'<th>סטטוס</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">אין שלבים עדיין.</td></tr>')+'</tbody></table></div>'+
+  '<h2>שלב חדש</h2>'+
+  '<form class="f" id="addStage" data-pid="'+id+'"><label>שם השלב<input name="name" required></label><label>תקציב (ש"ח)<input name="budget" type="number" min="0" step="1" required></label><label>סטטוס<select name="status">'+opts(STAGE_STATUS)+'</select></label><button>הוספת שלב</button></form>'+
+  '<h2>עלויות</h2>'+
+  '<div class="wrap"><table id="costsTable"><thead><tr><th>תאריך</th><th>סכום</th><th>סוג</th>'+'<th>שלב</th><th>איש מקצוע</th>'+'</tr></thead><tbody>'+(costs||'<tr><td colspan="5">אין עלויות עדיין.</td></tr>')+'</tbody></table></div>';
+}
+
+function viewCost(id){
+  var p=db.projects.find(function(x){return x.id===id;});
+  if(!p){return '<h1>הפרויקט לא נמצא</h1><p><a href="#projects">חזרה לרשימת הפרויקטים</a></p>';}
+  var today=new Date().toISOString().slice(0,10);
+  return '<p><a href="#project/'+id+'">חזרה לדף הפרויקט</a></p>'+
+  '<h1>הוספת עלות</h1><p class="sub">פרויקט: '+esc(p.name)+'</p>'+
+  '<div class="msg" id="costMsg" role="alert"></div>'+
+  '<form class="f" id="addCost" data-pid="'+id+'" novalidate>'+
+  '<label>שלב<select name="stageId"><option value="">בחירת שלב</option>'+stagesOf(id).map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>';}).join('')+'</select></label>'+
+  '<label>איש מקצוע<select name="proId"><option value="">בחירת איש מקצוע</option>'+db.pros.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+(x.role?' ('+esc(x.role)+')':'')+'</option>';}).join('')+'</select></label>'+
+  '<label>תאריך<input name="date" type="date" value="'+today+'"></label>'+
+  '<label>סכום (ש"ח)<input name="amount" type="number" min="0" step="1"></label>'+
+  '<label>סוג<select name="type">'+opts(COST_TYPES)+'</select></label>'+
+  '<button>שמירת העלות</button></form>';
+}
+function viewReview(){
+  var rows=reviewRows().map(function(r){
+    return '<tr data-light="'+r.light+'"><td><a href="#project/'+r.p.id+'">'+esc(r.p.name)+'</a></td><td>'+lightHtml(r.light)+'</td><td>'+deviationText(r.dev)+'</td><td><input data-next="'+r.p.id+'" value="'+esc(r.p.nextAction||'')+'" placeholder="מה הצעד הבא?" aria-label="הפעולה הבאה"></td></tr>';
+  }).join('');
+  return '<h1>סקירה שבועית</h1><p class="sub">כל הפרויקטים, מהדחוף לשקט: קודם אדום, אחר כך צהוב, אחר כך ירוק.</p>'+
+  '<div class="row"><button type="button" id="exportCsv">ייצוא הסקירה לקובץ CSV</button></div>'+
+  '<div class="wrap"><table id="reviewTable"><thead><tr><th>פרויקט</th><th>סטטוס</th><th>סטייה מהתקציב</th><th>הפעולה הבאה</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">אין פרויקטים עדיין.</td></tr>')+'</tbody></table></div>';
+}
+
+function render(){
+  var h=location.hash.replace(/^#/,'')||'projects';
+  var parts=h.split('/');
+  var app=document.getElementById('app');
+  if(parts[0]==='project'){app.innerHTML=viewProject(parts[1]);}
+  else if(parts[0]==='cost'){app.innerHTML=viewCost(parts[1]);}
+  else if(parts[0]==='review'){app.innerHTML=viewReview();}
+  else{app.innerHTML=viewProjects();}
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('submit',function(e){
+  var f=e.target;e.preventDefault();
+  var d={};new FormData(f).forEach(function(v,k){d[k]=String(v).trim();});
+  if(f.id==='addProject'){
+    db.projects.push({id:uid(),name:d.name,client:d.client,status:d.status,fee:Number(d.fee)||0});
+    save();render();
+  }else if(f.id==='addPro'){
+    db.pros.push({id:uid(),name:d.name,role:d.role,rate:Number(d.rate)||0});
+    save();render();
+  }else if(f.id==='addStage'){
+    db.stages.push({id:uid(),projectId:f.dataset.pid,name:d.name,budget:Number(d.budget)||0,status:d.status});
+    save();render();
+  }else if(f.id==='addCost'){
+    var msg=document.getElementById('costMsg');
+    var errs=[];
+    if(!d.stageId||!stagesOf(f.dataset.pid).some(function(s){return s.id===d.stageId;})){errs.push('לא נבחר שלב. כל עלות חייבת להיות משויכת לשלב אחד, אחרת אי אפשר לחשב את הניצול והיתרה של השלב.');}
+    if(!d.proId||!db.pros.some(function(x){return x.id===d.proId;})){errs.push('לא נבחר איש מקצוע. כל עלות משויכת לאיש מקצוע אחד. אפשר להוסיף אנשי מקצוע במסך רשימת הפרויקטים.');}
+    if(!d.date){errs.push('חסר תאריך.');}
+    if(!(Number(d.amount)>0)){errs.push('הסכום חייב להיות מספר גדול מאפס.');}
+    if(errs.length){msg.textContent='העלות לא נשמרה. '+errs.join(' ');return;}
+    db.costs.push({id:uid(),projectId:f.dataset.pid,date:d.date,amount:Number(d.amount),type:d.type,stageId:d.stageId,proId:d.proId});
+    save();
+    location.hash='#project/'+f.dataset.pid;
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.dataset.stageStatus){
+    var s=db.stages.find(function(x){return x.id===t.dataset.stageStatus;});
+    if(s){s.status=t.value;save();render();}
+  }
+  if(t.dataset.next){
+    var p=db.projects.find(function(x){return x.id===t.dataset.next;});
+    if(p){p.nextAction=t.value.trim();save();}
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.next){var p=db.projects.find(function(x){return x.id===t.dataset.next;});if(p){p.nextAction=t.value;save();}}
+});
+document.addEventListener('click',function(e){if(e.target.id==='exportCsv'){exportCsv();}});
+window.addEventListener('hashchange',render);
+load();render();
+</script>
+</body>
+</html>

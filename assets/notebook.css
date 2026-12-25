@@ -13,7 +13,9 @@ body.nb #progress { display: inline; font-weight: 500; color: var(--ink); font-s
 .page > h1 { font-size: 44px; font-weight: 300; line-height: 1.15; margin: 2px 0 10px; }
 .lead { font-size: 19px; }
 .page > .chain { margin: 18px 0 0; }
-.start { margin-top: 20px; }
+.start { margin-top: 20px; display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+.start .back { font-size: 15px; color: var(--g3); }
+.page .chain li b { font-weight: 500; }
 
 ol.shlavim { list-style: none; margin: 36px 0 0; padding: 0; }
 .shlav { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 16px; padding: 28px 0 32px; border-top: 1px solid var(--g2); }
